@@ -1,0 +1,9 @@
+---
+// `page_layout: schedule` — a section calendar, built from the page's `weeks` front matter
+// plus the shared `calendar` data in calendar/index.md.
+import ScheduleTable from '~/components/partials/ScheduleTable.astro';
+import PageLayout from './PageLayout.astro';
+---
+
+<PageLayout><slot /></PageLayout>
+<ScheduleTable />

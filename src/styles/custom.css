@@ -1,0 +1,163 @@
+/* Course styles (ported from _sass/ of the Jekyll site). */
+
+/* Northeastern red accent (was _sass/color_schemes/neu.scss). */
+:root {
+  --sl-color-accent-low: #3f0a0f;
+  --sl-color-accent: #e8505d;
+  --sl-color-accent-high: #ffd0d4;
+  --neu-red: #d41b2c;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f9d3d6;
+  --sl-color-accent: #d41b2c;
+  --sl-color-accent-high: #6b0d16;
+}
+
+/* Labels: <span class="label label-red">Due ...</span> (Just the Docs `{: .label .label-red }`). */
+.label {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  margin: 0 0.25em;
+  border-radius: 0.25rem;
+  color: #fff;
+  background-color: #7253ed;
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: middle;
+  letter-spacing: 0.02em;
+}
+.label-red { background-color: #dd2e2e; }
+.label-blue { background-color: #2869e6; }
+.label-green { background-color: #009c7b; }
+.label-yellow { background-color: #f7d12e; color: #44434d; }
+.label-purple { background-color: #7253ed; }
+
+/* Cards (announcements). */
+.announcement {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 4px 14px rgba(0, 0, 0, 0.05);
+  padding: 0 1rem 1rem;
+  margin: 1.5rem 0;
+}
+.sl-markdown-content .announcement h2 {
+  font-size: var(--sl-text-h4);
+  margin-top: 1rem;
+}
+.announcement-meta {
+  color: var(--sl-color-gray-3);
+  font-size: var(--sl-text-sm);
+}
+
+.button-link {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--sl-color-accent);
+  border-radius: 0.25rem;
+  color: var(--sl-color-accent);
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+}
+.button-link:hover {
+  background: var(--sl-color-accent-low);
+}
+
+/* Section calendars (was _sass/custom/schedule.scss). */
+.schedule-details {
+  color: var(--sl-color-gray-2);
+}
+table.schedule td {
+  min-width: 0;
+  padding: 0;
+  vertical-align: top;
+}
+table.schedule .day {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 4px;
+  gap: 4px;
+}
+table.schedule .week-label {
+  min-width: 80px;
+  vertical-align: middle;
+  padding: 4px;
+  text-align: center;
+  font-weight: 600;
+}
+table.schedule .date { font-weight: bolder; }
+table.schedule .content { flex-grow: 1; }
+table.schedule .note { font-style: italic; }
+table.schedule .announce { background-color: #d3ddf4; color: #1b1b1b; padding: 5px; }
+table.schedule .holiday { background-color: #efefef; color: #1b1b1b; padding: 5px; }
+table.schedule .assignment {
+  border: 1px dashed red;
+  background-color: #f3d9d9;
+  color: #1b1b1b;
+  padding: 5px;
+}
+table.schedule .announce a,
+table.schedule .holiday a,
+table.schedule .assignment a { color: #9b1420; }
+
+/* Staff (was _sass/custom/staffer.scss). */
+.staffer {
+  display: flex;
+  align-items: flex-start;
+  margin: 1.5rem 1rem;
+  gap: 1.5rem;
+}
+.staffer-image {
+  border-radius: 50%;
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  flex: none;
+}
+.staffer p,
+.staffer .staffer-name {
+  margin: 0.25rem;
+}
+.staffer .staffer-name {
+  font-size: var(--sl-text-h4);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.staffer-pronouns {
+  font-size: var(--sl-text-xs);
+  font-weight: normal;
+  padding: 0.1em 0.5em;
+  margin-inline-start: 0.5em;
+  border-radius: 0.25rem;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-gray-2);
+}
+.staffer-meta {
+  color: var(--sl-color-gray-3);
+  margin: 0.25rem;
+}
+.staffer-meta ul {
+  margin: 0.25rem 0;
+  padding-inline-start: 1.25rem;
+}
+
+iframe.office-hours {
+  max-width: 100%;
+}
+
+/* Highlighted paragraphs from the old colour scheme: <p class="note|important|highlight">. */
+p.important,
+p.note,
+p.highlight {
+  border-radius: 4px;
+  padding: 0.8rem;
+}
+p.important { background: rgba(44, 132, 250, 0.2); border-left: 4px solid #183385; }
+p.note { background: rgba(114, 83, 237, 0.2); border-left: 4px solid #381885; }
+p.highlight { background: rgba(255, 235, 130, 0.2); border-left: 4px solid #e7af06; }
+
+details {
+  margin: 0 0 1em;
+}

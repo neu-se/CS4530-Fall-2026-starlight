@@ -1,0 +1,17 @@
+---
+// Starlight's footer plus the course copyright line (was footer_content in _config.yml).
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { FOOTER_HTML } from "../../../site.config.mjs";
+---
+
+<Default><slot /></Default>
+<p class="site-footer" set:html={FOOTER_HTML} />
+
+<style>
+  .site-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

@@ -1,0 +1,27 @@
+// Site-wide settings shared by astro.config.mjs, the components, and the scripts in scripts/.
+// Edit these once per semester (the equivalent of Jekyll's _config.yml).
+
+export const SITE_TITLE = 'CS4530, Fall 2026';
+export const SITE_TAGLINE = 'Fundamentals of Software Engineering';
+export const SITE_DESCRIPTION =
+  'Northeastern University CS 4530 "Fundamentals of Software Engineering", Fall 2026. Professors Adeel Bhutta and Mitch Wand.';
+export const FOOTER_HTML =
+  '&copy; 2026 Adeel Bhutta and Mitch Wand. Released under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a> license';
+
+// Public URL of the production site. Used for canonical URLs, the sitemap, and the links pushed into Canvas.
+// Override with the SITE_URL environment variable (e.g. once a custom domain is attached in Cloudflare).
+export const SITE_URL = (process.env.SITE_URL || 'https://cs4530-fall-2026.pages.dev').replace(/\/$/, '');
+
+// Path the site is served under, e.g. '/' (Cloudflare Pages default) or '/CS4530-Fall-2026/'.
+// Every link (markdown, partials, Canvas) is resolved against it — write links in content as
+// site-root paths like `/assignments/ip1/` and they will work under any base.
+// Override with the BASE_PATH environment variable.
+export const BASE_PATH = ('/' + (process.env.BASE_PATH || '/').replace(/^\/+|\/+$/g, '') + '/').replace(/^\/\/$/, '/');
+
+// GitHub repository and branch that hold this site. Used for "Edit page" links, and to serve
+// files that are too large for Cloudflare Pages (see LARGE_FILE_LIMIT) straight from GitHub.
+export const GITHUB_REPO = 'neu-se/CS4530-Fall-2026-starlight';
+export const GITHUB_BRANCH = 'main';
+
+// Cloudflare Pages refuses to deploy any single file larger than 25 MiB.
+export const LARGE_FILE_LIMIT = 25 * 1024 * 1024;

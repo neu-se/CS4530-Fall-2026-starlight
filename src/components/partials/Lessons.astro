@@ -1,0 +1,23 @@
+---
+// Slide links for a module page (was _includes/lesson.html).
+// Reads `lessons` from the page's front matter; files live in public/Slides/.
+import { slideUrl } from '~/lib/files.mjs';
+
+const lessons = Astro.locals.starlightRoute.entry.data.lessons ?? [];
+---
+
+<ul>
+  {
+    lessons.map((lesson) => (
+      <li>
+        {lesson.title}{' '}
+        {lesson.pdf && (
+          <>
+            <a href={slideUrl(lesson.pdf)}>Slides PDF</a>,{' '}
+          </>
+        )}
+        {lesson.ppt && <a href={slideUrl(lesson.ppt)}>PPT</a>}
+      </li>
+    ))
+  }
+</ul>

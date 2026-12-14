@@ -1,0 +1,44 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import { BASE_PATH, GITHUB_BRANCH, GITHUB_REPO, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './site.config.mjs';
+import { satteri } from '@astrojs/markdown-satteri';
+import { baseUrlPlugin } from './src/plugins/base-url.mjs';
+
+// https://astro.build/config
+export default defineConfig({
+  site: SITE_URL,
+  base: BASE_PATH,
+  markdown: {
+    // Root-relative links in content (`/assignments/ip1/`) get the base path prepended.
+    processor: satteri({ hastPlugins: [baseUrlPlugin(BASE_PATH)] }),
+  },
+  integrations: [
+    starlight({
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      // "Last updated" on every page, taken from git history (CI checks out with fetch-depth: 0).
+      lastUpdated: true,
+      editLink: { baseUrl: `https://github.com/${GITHUB_REPO}/edit/${GITHUB_BRANCH}/` },
+      social: [{ icon: 'github', label: 'GitHub', href: `https://github.com/${GITHUB_REPO}` }],
+      customCss: ['./src/styles/custom.css'],
+      components: {
+        // Both wrap Starlight's own component; Starlight itself is not modified.
+        MarkdownContent: './src/components/overrides/MarkdownContent.astro',
+        Footer: './src/components/overrides/Footer.astro',
+      },
+      // Sidebar order within each group comes from `sidebar.order` in each page's front matter
+      // (the old Jekyll `nav_order`). Add a page to a folder and it shows up automatically.
+      sidebar: [
+        { label: 'Calendar', items: [{ autogenerate: { directory: 'calendar' } }] },
+        { label: 'Modules', items: [{ autogenerate: { directory: 'modules' } }] },
+        { label: 'Assignments', items: [{ autogenerate: { directory: 'assignments' } }] },
+        { label: 'Tutorials', items: [{ autogenerate: { directory: 'tutorials' } }] },
+        'textbooks',
+        'staff',
+        { label: 'Policies', items: [{ autogenerate: { directory: 'policies' } }] },
+        'resources',
+      ],
+    }),
+  ],
+});

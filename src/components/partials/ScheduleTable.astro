@@ -1,0 +1,71 @@
+---
+// Section calendar table (was _layouts/schedule.html), used by src/layouts/ScheduleLayout.astro.
+// Reads `weeks`, `instructor`, `dates`, `location` from the current page's front matter, and the shared
+// `calendar` front matter (deadlines, types, items) of calendar/index.md.
+import { getEntry } from 'astro:content';
+import { withBase } from '~/lib/files.mjs';
+import { marked } from 'marked';
+import { formatDay, formatTime } from '~/lib/dates.mjs';
+
+type Item = { name: string; page?: string | null; type?: string | null };
+type Day = { date: string; content?: string | string[]; note?: string };
+
+const { data } = Astro.locals.starlightRoute.entry;
+const weeks: Record<string, Record<string, Day>> = data.weeks ?? {};
+
+const calendar = (await getEntry('docs', 'calendar'))?.data.calendar ?? {};
+const items: Record<string, Item> = calendar.items ?? {};
+const deadlines: Record<string, Record<string, { date: string; content: string }>> = calendar.deadlines ?? {};
+const types: Record<string, { className: string }> = calendar.types ?? {};
+const numWeeks: number = calendar.dates?.numWeeks ?? Object.keys(weeks).length;
+
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const lookup = (key: string): Item => items[key] ?? { name: key };
+const className = (item: Item) => (item.type && types[item.type]?.className) || types.default?.className || '';
+const asList = (c: Day['content']) => (c === undefined ? [] : Array.isArray(c) ? c : [c]);
+---
+
+<div class="schedule-details">
+  {data.instructor}<br />
+  {[data.dates, data.location].filter(Boolean).join(', ')}
+</div>
+
+<table class="schedule">
+  <tbody>
+    {
+      Array.from({ length: numWeeks }, (_, i) => String(i + 1)).map((wk) => (
+        <tr>
+          <td class="week-label">Week {wk}</td>
+          {days.map((dayName) => {
+            const deadline = deadlines[wk]?.[dayName];
+            const day = weeks[wk]?.[dayName];
+            if (!deadline && !day) return <td class={dayName} />;
+            const d = deadline ? lookup(deadline.content) : undefined;
+            return (
+              <td class={dayName}>
+                <div class="day">
+                  <div class="date">{formatDay(deadline ? deadline.date : day!.date)}</div>
+                  {d && (
+                    <div class="content assignment">
+                      {d.page ? <a href={withBase(d.page)}>{d.name}</a> : d.name}
+                      <div class="deadline">Due at {formatTime(deadline!.date)}</div>
+                    </div>
+                  )}
+                  {asList(day?.content).map((key) => {
+                    const item = lookup(key);
+                    return (
+                      <div class={`content ${className(item)}`}>
+                        {item.page ? <a href={withBase(item.page)}>{item.name}</a> : item.name}
+                      </div>
+                    );
+                  })}
+                  {day?.note && <div class="note" set:html={marked.parseInline(day.note)} />}
+                </div>
+              </td>
+            );
+          })}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

@@ -1,0 +1,30 @@
+---
+// "Table of contents" listing every page whose `parent` is this page's title
+// (what Just the Docs rendered for pages with has_children).
+import { getCollection } from 'astro:content';
+import { withBase } from '~/lib/files.mjs';
+
+const { entry } = Astro.locals.starlightRoute;
+const children = (await getCollection('docs', (d) => d.data.parent === entry.data.title)).sort(
+  (a, b) =>
+    (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity) || a.data.title.localeCompare(b.data.title),
+);
+const href = (id: string) => withBase(id === 'index' ? '/' : `/${id}/`);
+---
+
+{
+  children.length > 0 && (
+    <>
+      <hr />
+      <h2 class="toc-heading">Table of contents</h2>
+      <ul>
+        {children.map((child) => (
+          <li>
+            <a href={href(child.id)}>{child.data.title}</a>
+            {child.data.description && <> - {child.data.description}</>}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}

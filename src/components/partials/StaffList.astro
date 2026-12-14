@@ -1,0 +1,41 @@
+---
+// Staff cards for one role (was _layouts/staffer.html + the loops in staff.md).
+// Staff live in src/content/staff/*.md; photos in public/assets/images/.
+import { getCollection, render } from 'astro:content';
+import { marked } from 'marked';
+import { withBase } from '~/lib/files.mjs';
+
+interface Props {
+  role: string;
+}
+const staff = (await getCollection('staff', (s) => s.data.role === Astro.props.role)).sort((a, b) =>
+  a.id.localeCompare(b.id),
+);
+const rendered = await Promise.all(staff.map(async (s) => ({ ...s, Content: (await render(s)).Content })));
+---
+
+{
+  rendered.map(({ data, Content }) => (
+    <div class="staffer not-content">
+      {data.photo && <img class="staffer-image" src={withBase(`/assets/images/${data.photo}`)} alt="" loading="lazy" />}
+      <div>
+        <h3 class="staffer-name">
+          {data.website ? <a href={data.website}>{data.name}</a> : data.name}
+          {data.pronouns && <span class="staffer-pronouns">{data.pronouns}</span>}
+        </h3>
+        {data.email && (
+          <p>
+            <a href={`mailto:${data.email}`}>{data.email}</a>
+          </p>
+        )}
+        {data.section && <p class="staffer-meta">Section: <Fragment set:html={marked.parseInline(data.section)} /></p>}
+        {data['office-hours'] && (
+          <div class="staffer-meta">
+            Office Hours: <Fragment set:html={marked.parse(data['office-hours'])} />
+          </div>
+        )}
+        <Content />
+      </div>
+    </div>
+  ))
+}

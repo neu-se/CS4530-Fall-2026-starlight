@@ -1,0 +1,77 @@
+name: Build and deploy to Cloudflare Pages
+
+# main         -> production deploy, then sync to Canvas
+# pull request -> preview deploy, linked in a PR comment (replaces the Netlify deploy previews)
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    env:
+      # Optional repository variables (Settings > Secrets and variables > Actions > Variables).
+      SITE_URL: ${{ vars.SITE_URL }}
+      BASE_PATH: ${{ vars.BASE_PATH }}
+      CLOUDFLARE_PROJECT_NAME: ${{ vars.CLOUDFLARE_PROJECT_NAME || 'cs4530-fall-2026' }}
+    steps:
+      # Actions are pinned to full commit SHAs (tag in the comment).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, for the "Last updated" dates
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # `npm ci` installs exactly what package-lock.json says, and fails if it is out of date.
+      - run: npm ci
+
+      - run: npm run build
+
+      # Fork PRs get no secrets, so they build but do not deploy.
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: cloudflare/wrangler-action@2ef9f398b9175c68f953e40d679493850d640a85 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: 4.173.1
+          command: >-
+            pages deploy dist
+            --project-name=${{ env.CLOUDFLARE_PROJECT_NAME }}
+            --branch=${{ github.head_ref || github.ref_name }}
+            --commit-hash=${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Comment preview URL on the pull request
+        if: github.event_name == 'pull_request' && steps.deploy.outcome == 'success'
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        with:
+          header: cloudflare-preview
+          message: |
+            **Deploy preview** for ${{ github.event.pull_request.head.sha }} is ready:
+            ${{ steps.deploy.outputs.deployment-url }}
+
+            Branch preview (always the latest commit): ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+
+      - name: Sync to Canvas
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
+          CANVAS_COURSE_ID: ${{ secrets.CANVAS_COURSE_ID }}
+          CANVAS_BASE_URL: ${{ secrets.CANVAS_BASE_URL }}
+        run: npm run canvas-sync

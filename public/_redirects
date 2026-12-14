@@ -1,0 +1,26 @@
+# Cloudflare Pages redirects. Old Jekyll URLs -> new Starlight URLs.
+# Redirects for slides over the 25 MiB Cloudflare file limit are appended at build time (scripts/postbuild.mjs).
+/Activities/Module01%20Activity/ /activities/module01-activity/ 301
+/Activities/Module01%20Activity /activities/module01-activity/ 301
+/Activities/Module01%20Activity.html /activities/module01-activity/ 301
+/Activities/Module02%20Activity/ /activities/module02-activity/ 301
+/Activities/Module02%20Activity /activities/module02-activity/ 301
+/Activities/Module02%20Activity.html /activities/module02-activity/ 301
+/Activities/Module03%20Activity/ /activities/module03-activity/ 301
+/Activities/Module03%20Activity /activities/module03-activity/ 301
+/Activities/Module03%20Activity.html /activities/module03-activity/ 301
+/Activities/Module04%20Activity/ /activities/module04-activity/ 301
+/Activities/Module04%20Activity /activities/module04-activity/ 301
+/Activities/Module04%20Activity.html /activities/module04-activity/ 301
+/Activities/Module05%20Activity/ /activities/module05-activity/ 301
+/Activities/Module05%20Activity /activities/module05-activity/ 301
+/Activities/Module05%20Activity.html /activities/module05-activity/ 301
+/Activities/Module08%20Activity/ /activities/module08-activity/ 301
+/Activities/Module08%20Activity /activities/module08-activity/ 301
+/Activities/Module08%20Activity.html /activities/module08-activity/ 301
+/Activities/Module10%20Activity/ /activities/module10-activity/ 301
+/Activities/Module10%20Activity /activities/module10-activity/ 301
+/Activities/Module10%20Activity.html /activities/module10-activity/ 301
+/Activities/Module13%20Activity/ /activities/module13-activity/ 301
+/Activities/Module13%20Activity /activities/module13-activity/ 301
+/Activities/Module13%20Activity.html /activities/module13-activity/ 301

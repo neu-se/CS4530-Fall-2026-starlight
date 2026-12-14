@@ -1,0 +1,10 @@
+---
+// Default layout (`page_layout: page`, or none).
+// Pages with `has_children: true` get a list of their child pages after the content (Just the Docs' has_toc).
+import ChildPages from '~/components/partials/ChildPages.astro';
+
+const { has_children, has_toc } = Astro.locals.starlightRoute.entry.data;
+---
+
+<slot />
+{has_children && has_toc !== false && <ChildPages />}
