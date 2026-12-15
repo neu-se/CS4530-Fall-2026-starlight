@@ -375,44 +375,6 @@ starlight-toc nav a[aria-current='true'] {
   color: var(--sl-color-text-accent);
 }
 
-/* Section calendars (was _sass/custom/schedule.scss). */
-.schedule-details {
-  color: var(--sl-color-gray-2);
-}
-table.schedule td {
-  min-width: 0;
-  padding: 0;
-  vertical-align: top;
-}
-table.schedule .day {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 4px;
-  gap: 4px;
-}
-table.schedule .week-label {
-  min-width: 80px;
-  vertical-align: middle;
-  padding: 4px;
-  text-align: center;
-  font-weight: 600;
-}
-table.schedule .date { font-weight: bolder; }
-table.schedule .content { flex-grow: 1; }
-table.schedule .note { font-style: italic; }
-table.schedule .announce { background-color: #d3ddf4; color: #1b1b1b; padding: 5px; }
-table.schedule .holiday { background-color: #efefef; color: #1b1b1b; padding: 5px; }
-table.schedule .assignment {
-  border: 1px dashed red;
-  background-color: #f3d9d9;
-  color: #1b1b1b;
-  padding: 5px;
-}
-table.schedule .announce a,
-table.schedule .holiday a,
-table.schedule .assignment a { color: #9b1420; }
-
 /* Staff (was _sass/custom/staffer.scss). */
 .staffer {
   display: flex;

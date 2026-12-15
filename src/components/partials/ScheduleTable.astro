@@ -1,14 +1,19 @@
 ---
-// Section calendar table (was _layouts/schedule.html), used by src/layouts/ScheduleLayout.astro.
-// Reads `weeks`, `instructor`, `dates`, `location` from the current page's front matter, and the shared
-// `calendar` front matter (deadlines, types, items) of calendar/index.md.
+// Purpose  A section's week-by-week calendar (was _layouts/schedule.html): a Mon-Fri grid on wide calendars,
+//          one card per week (only days with something on them) when the calendar is narrower than 46rem.
+// Used by  src/layouts/ScheduleLayout.astro (pages with `page_layout: schedule`: calendar/s*.md).
+// Data     This page's `weeks`, `instructor`, `dates`, `location` front matter, plus the shared
+//          `calendar.deadlines` and `calendar.items` of calendar/index.md (an item's `type` picks its colour:
+//          deadline, announce, holiday, else lecture). `calendar.dates.numWeeks` sets the number of rows.
+// Client   The inline script marks today, dims past days and enables "Jump to this week", in Eastern time.
 import { getEntry } from 'astro:content';
+import { formatDay, formatTime, parseCalendarDate } from '~/lib/dates.mjs';
 import { withBase } from '~/lib/files.mjs';
-import { marked } from 'marked';
-import { formatDay, formatTime } from '~/lib/dates.mjs';
+import Icon from './Icon.astro';
 
 type Item = { name: string; page?: string | null; type?: string | null };
-type Day = { date: string; content?: string | string[]; note?: string };
+type Day = { date: string; content?: string | string[] };
+type Entry = { item: Item; kind: string; due?: string };
 
 const { data } = Astro.locals.starlightRoute.entry;
 const weeks: Record<string, Record<string, Day>> = data.weeks ?? {};
@@ -16,56 +21,422 @@ const weeks: Record<string, Record<string, Day>> = data.weeks ?? {};
 const calendar = (await getEntry('docs', 'calendar'))?.data.calendar ?? {};
 const items: Record<string, Item> = calendar.items ?? {};
 const deadlines: Record<string, Record<string, { date: string; content: string }>> = calendar.deadlines ?? {};
-const types: Record<string, { className: string }> = calendar.types ?? {};
 const numWeeks: number = calendar.dates?.numWeeks ?? Object.keys(weeks).length;
 
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+const KINDS = ['holiday', 'announce', 'deadline'];
 const lookup = (key: string): Item => items[key] ?? { name: key };
-const className = (item: Item) => (item.type && types[item.type]?.className) || types.default?.className || '';
+const kindOf = (item: Item) => (item.type && KINDS.includes(item.type) ? item.type : 'lesson');
 const asList = (c: Day['content']) => (c === undefined ? [] : Array.isArray(c) ? c : [c]);
+const isoDate = (s: string) => {
+  const d = parseCalendarDate(s);
+  return d ? `${d.year}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}` : '';
+};
+
+const rows = Array.from({ length: numWeeks }, (_, i) => String(i + 1)).map((wk) => ({
+  week: wk,
+  days: DAYS.map((name) => {
+    const deadline = deadlines[wk]?.[name];
+    const day = weeks[wk]?.[name];
+    const date = deadline?.date ?? day?.date;
+    const entries: Entry[] = [
+      ...(deadline ? [{ item: lookup(deadline.content), kind: 'deadline', due: formatTime(deadline.date) }] : []),
+      ...asList(day?.content).map((key) => ({ item: lookup(key), kind: kindOf(lookup(key)) })),
+    ];
+    return { name, date, iso: date ? isoDate(date) : '', entries };
+  }),
+}));
 ---
 
-<div class="schedule-details">
-  {data.instructor}<br />
-  {[data.dates, data.location].filter(Boolean).join(', ')}
-</div>
-
-<table class="schedule">
-  <tbody>
+<div class="schedule-wrap not-content">
+  <div class="schedule-info">
     {
-      Array.from({ length: numWeeks }, (_, i) => String(i + 1)).map((wk) => (
-        <tr>
-          <td class="week-label">Week {wk}</td>
-          {days.map((dayName) => {
-            const deadline = deadlines[wk]?.[dayName];
-            const day = weeks[wk]?.[dayName];
-            if (!deadline && !day) return <td class={dayName} />;
-            const d = deadline ? lookup(deadline.content) : undefined;
-            return (
-              <td class={dayName}>
-                <div class="day">
-                  <div class="date">{formatDay(deadline ? deadline.date : day!.date)}</div>
-                  {d && (
-                    <div class="content assignment">
-                      {d.page ? <a href={withBase(d.page)}>{d.name}</a> : d.name}
-                      <div class="deadline">Due at {formatTime(deadline!.date)}</div>
-                    </div>
+      data.instructor && (
+        <span class="info-chip">
+          <Icon name="graduation-cap" />
+          {data.instructor}
+        </span>
+      )
+    }
+    {
+      data.dates && (
+        <span class="info-chip">
+          <Icon name="clock" />
+          {data.dates}
+        </span>
+      )
+    }
+    {
+      data.location && (
+        <span class="info-chip">
+          <Icon name="map-pin" />
+          {data.location}
+        </span>
+      )
+    }
+  </div>
+
+  <div class="schedule-toolbar">
+    <ul class="legend" aria-label="Legend">
+      <li><span class="swatch lesson"></span>Lecture</li>
+      <li><span class="swatch deadline"></span>Deadline</li>
+      <li><span class="swatch announce"></span>Announcement</li>
+      <li><span class="swatch holiday"></span>No class</li>
+    </ul>
+    <a class="jump-today" href="#this-week" hidden>
+      <Icon name="calendar" /> Jump to this week
+    </a>
+  </div>
+
+  <div class="schedule-grid">
+    <div class="schedule-head" aria-hidden="true">
+      <span></span>
+      {DAYS.map((d) => <span>{d}</span>)}
+    </div>
+    {
+      rows.map(({ week, days }) => (
+        <section class="week" aria-label={`Week ${week}`} data-week={week}>
+          <h3 class="week-label">
+            <span class="week-word">Week</span> {week}
+          </h3>
+          {days.map((day) => (
+            <div class:list={['day', { empty: day.entries.length === 0 }]} data-date={day.iso}>
+              {day.date && (
+                <time class="day-date" datetime={day.iso}>
+                  {formatDay(day.date)}
+                </time>
+              )}
+              {day.entries.map(({ item, kind, due }) => (
+                <div class:list={['entry', kind]}>
+                  {item.page ? <a href={withBase(item.page)}>{item.name}</a> : <span>{item.name}</span>}
+                  {due && (
+                    <span class="entry-due">
+                      <Icon name="alarm-clock" /> Due {due}
+                    </span>
                   )}
-                  {asList(day?.content).map((key) => {
-                    const item = lookup(key);
-                    return (
-                      <div class={`content ${className(item)}`}>
-                        {item.page ? <a href={withBase(item.page)}>{item.name}</a> : item.name}
-                      </div>
-                    );
-                  })}
-                  {day?.note && <div class="note" set:html={marked.parseInline(day.note)} />}
                 </div>
-              </td>
-            );
-          })}
-        </tr>
+              ))}
+            </div>
+          ))}
+        </section>
       ))
     }
-  </tbody>
-</table>
+  </div>
+</div>
+
+<script>
+  // Highlight today and dim past days, in Eastern time.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); // YYYY-MM-DD
+  for (const grid of document.querySelectorAll<HTMLElement>('.schedule-grid')) {
+    let currentWeek: HTMLElement | null = null;
+    for (const day of grid.querySelectorAll<HTMLElement>('.day[data-date]')) {
+      const date = day.dataset.date;
+      if (!date) continue;
+      if (date < today) day.classList.add('is-past');
+      if (date === today) day.classList.add('is-today');
+    }
+    // The current week is the first week that still has a day today or later.
+    for (const week of grid.querySelectorAll<HTMLElement>('.week')) {
+      const dates = [...week.querySelectorAll<HTMLElement>('.day[data-date]')].map((d) => d.dataset.date!).filter(Boolean);
+      if (dates.some((d) => d >= today)) {
+        currentWeek = week;
+        break;
+      }
+    }
+    if (currentWeek) {
+      currentWeek.classList.add('is-current');
+      currentWeek.id = 'this-week';
+      const jump = grid.parentElement?.querySelector<HTMLElement>('.jump-today');
+      if (jump) jump.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .schedule-wrap {
+    margin-top: 1.5rem;
+    /* The layout below follows the calendar's own width (not the window's), so it also adapts
+       when the sidebars leave it less room. */
+    container: schedule / inline-size;
+    --kind-lesson: var(--sl-color-gray-6);
+    --kind-deadline: var(--nu-red);
+    --kind-announce: var(--cs-blue);
+  }
+
+  /* Section info */
+  .schedule-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .info-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius-sm);
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-1);
+    background: var(--sl-color-bg-nav);
+  }
+  .info-chip :global(.icon) {
+    color: var(--sl-color-text-accent);
+  }
+
+  /* Legend + jump */
+  .schedule-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: var(--cs-radius-xs);
+  }
+  .swatch.lesson {
+    background: var(--kind-lesson);
+    border: 1px solid var(--sl-color-gray-4);
+  }
+  .swatch.deadline {
+    background: var(--sl-color-accent-low);
+    border: 1px solid var(--kind-deadline);
+  }
+  .swatch.announce {
+    background: color-mix(in srgb, var(--kind-announce) 14%, transparent);
+    border: 1px solid var(--kind-announce);
+  }
+  .swatch.holiday {
+    background: repeating-linear-gradient(135deg, var(--sl-color-gray-4) 0 2px, transparent 2px 4px);
+    border: 1px solid var(--sl-color-gray-4);
+  }
+  .jump-today {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--cs-radius-sm);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--cs-on-red);
+    background: var(--nu-red);
+    text-decoration: none;
+  }
+  .jump-today[hidden] {
+    display: none;
+  }
+  .jump-today:hover {
+    background: var(--nu-red-dark);
+  }
+
+  /* Grid */
+  .schedule-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .schedule-head,
+  .week {
+    display: grid;
+    grid-template-columns: 3.25rem repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .schedule-head {
+    position: sticky;
+    top: var(--sl-nav-height);
+    z-index: 1;
+    padding: 0.4rem 0;
+    background: var(--sl-color-bg);
+    font-size: var(--sl-text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .schedule-head span {
+    padding-inline: 0.5rem;
+  }
+  .week {
+    scroll-margin-top: calc(var(--sl-nav-height) + 3rem);
+  }
+  .week-label {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-gray-6);
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--sl-color-white);
+  }
+  .week-word {
+    font-size: var(--sl-text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .week.is-current .week-label {
+    background: var(--nu-red);
+    color: var(--cs-on-red);
+  }
+  .week.is-current .week-word {
+    color: color-mix(in srgb, var(--cs-on-red) 80%, transparent);
+  }
+
+  .day {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 5.5rem;
+    padding: 0.55rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+  }
+  /* Days with nothing on them: a faint outline only. */
+  .day.empty {
+    border-color: var(--sl-color-hairline);
+    background: transparent;
+  }
+  /* Past days stay readable; they are only a little lighter. */
+  .day.is-past {
+    opacity: 0.8;
+  }
+  /* The current week: a light red tint on its days. */
+  .week.is-current .day:not(.empty) {
+    background: color-mix(in oklab, var(--sl-color-accent-low) 55%, var(--sl-color-bg-nav));
+  }
+  .day.is-today {
+    border: 2px solid var(--nu-red);
+    box-shadow: 0 0 0 3px var(--sl-color-accent-low);
+    opacity: 1;
+  }
+  .day-date {
+    font-size: var(--sl-text-2xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .is-today .day-date {
+    color: var(--sl-color-text-accent);
+  }
+  .is-today .day-date::after {
+    content: ' · Today';
+  }
+
+  /* Entries */
+  .entry {
+    padding: 0.4rem 0.55rem;
+    border-radius: var(--cs-radius-sm);
+    background: var(--kind-lesson);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+  .entry a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .entry a:hover {
+    text-decoration: underline;
+  }
+  /* Deadlines: red tint and a red left edge, so they stand apart from lectures. */
+  .entry.deadline {
+    border-inline-start: 3px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+  .entry.announce {
+    background: color-mix(in srgb, var(--kind-announce) 14%, transparent);
+  }
+  .entry.holiday {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--sl-color-gray-6) 0 6px,
+      transparent 6px 12px
+    );
+    font-weight: 500;
+    color: var(--sl-color-gray-2);
+  }
+  .entry-due {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.2rem;
+    font-size: var(--sl-text-2xs);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+
+  /* Narrow calendars (phones, tablets, windows with both sidebars): one card per week, only days
+     with something on them. */
+  @container schedule (max-width: 46rem) {
+    .schedule-head {
+      display: none;
+    }
+    .week {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--sl-color-gray-5);
+      border-radius: var(--cs-radius);
+    }
+    .week.is-current {
+      border-color: var(--nu-red);
+    }
+    .week-label {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 0.4rem;
+      padding: 0;
+      background: none;
+      font-size: var(--sl-text-lg);
+    }
+    .week.is-current .week-label {
+      background: none;
+      color: var(--sl-color-text-accent);
+    }
+    .week-word {
+      font-size: inherit;
+      font-weight: inherit;
+      letter-spacing: normal;
+      text-transform: none;
+      color: inherit;
+    }
+    .week.is-current .week-word {
+      color: inherit;
+    }
+    .day {
+      min-height: 0;
+    }
+    .day.empty {
+      display: none;
+    }
+  }
+</style>
