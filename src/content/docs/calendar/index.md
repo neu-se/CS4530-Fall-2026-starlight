@@ -2,6 +2,7 @@
 title: Calendar
 has_children: true
 sidebar:
+  label: Overview
   order: 0
 # Data shared by every section calendar (was _data/config.yml and _data/modules.yml).
 calendar:
