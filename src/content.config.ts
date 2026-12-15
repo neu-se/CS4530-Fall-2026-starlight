@@ -1,8 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { docsLoader } from '@astrojs/starlight/loaders';
-import { docsSchema } from '@astrojs/starlight/schema';
+import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
+import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 
 const day = z.object({
   date: z.string(),
@@ -11,6 +11,9 @@ const day = z.object({
 });
 
 export const collections = {
+  // Starlight's interface text, changed where the course wants other wording (src/content/i18n/en.json),
+  // e.g. the search box label.
+  i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema() }),
   // Every page of the site (src/content/docs). Starlight's schema, plus the course-specific front matter.
   docs: defineCollection({
     loader: docsLoader(),
