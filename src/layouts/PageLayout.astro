@@ -6,7 +6,7 @@ import ToolStack from '~/components/partials/ToolStack.astro';
 import { OFFICE_HOURS_PAGE, OFFICE_HOURS_URL, TOOLS_PAGE } from '../../site.config.mjs';
 
 const { id, data } = Astro.locals.starlightRoute.entry;
-const { has_children, has_toc } = data;
+const { has_children } = data;
 ---
 
 {
@@ -18,5 +18,5 @@ const { has_children, has_toc } = data;
   )
 }
 <slot />
-{has_children && has_toc !== false && <ChildPages />}
+{has_children && <ChildPages />}
 {id === TOOLS_PAGE && <ToolStack />}

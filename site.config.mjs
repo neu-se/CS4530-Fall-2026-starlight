@@ -2,7 +2,6 @@
 // Edit these once per semester (the equivalent of Jekyll's _config.yml).
 
 export const SITE_TITLE = 'CS 4530, Fall 2026';
-export const SITE_TAGLINE = 'Fundamentals of Software Engineering';
 export const SITE_DESCRIPTION =
   'Northeastern University CS 4530 "Fundamentals of Software Engineering", Fall 2026. Professors Adeel Bhutta and Mitch Wand.';
 export const FOOTER_HTML =

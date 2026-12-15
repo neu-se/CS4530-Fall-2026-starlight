@@ -7,7 +7,6 @@ import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 const day = z.object({
   date: z.string(),
   content: z.union([z.string(), z.array(z.string())]).optional(),
-  note: z.string().optional(),
 });
 
 export const collections = {
@@ -26,7 +25,6 @@ export const collections = {
         // Title of the page this one is listed under; a page with `has_children: true` lists its children.
         parent: z.string().optional(),
         has_children: z.boolean().optional(),
-        has_toc: z.boolean().optional(),
         due_date: z.string().optional(),
         submission_notes: z.string().optional(),
         // Module pages: slide decks in public/Slides/.
@@ -62,7 +60,6 @@ export const collections = {
       email: z.string().optional(),
       website: z.string().optional(),
       photo: z.string().optional(),
-      pronouns: z.string().optional(),
       section: z.string().optional(),
       'office-hours': z.string().optional(),
     }),
@@ -77,5 +74,4 @@ export const collections = {
       date: z.coerce.date().optional(),
     }),
   }),
-
 };

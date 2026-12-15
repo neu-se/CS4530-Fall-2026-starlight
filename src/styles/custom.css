@@ -397,16 +397,6 @@ starlight-toc nav a[aria-current='true'] {
   border-radius: var(--cs-radius);
   border-inline-start-width: 3px;
 }
-/* Highlighted paragraphs from the old colour scheme: <p class="note|important|highlight">. */
-p.important,
-p.note,
-p.highlight {
-  border-radius: 4px;
-  padding: 0.8rem;
-}
-p.important { background: rgba(44, 132, 250, 0.2); border-left: 4px solid #183385; }
-p.note { background: rgba(114, 83, 237, 0.2); border-left: 4px solid #381885; }
-p.highlight { background: rgba(255, 235, 130, 0.2); border-left: 4px solid #e7af06; }
 
 details {
   margin: 0 0 1em;

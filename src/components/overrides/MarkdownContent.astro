@@ -3,17 +3,12 @@
 // `page_layout:` front matter, like Jekyll layouts. Layouts live in src/layouts/.
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import AssignmentLayout from '~/layouts/AssignmentLayout.astro';
-import ModuleLayout from '~/layouts/ModuleLayout.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 import ScheduleLayout from '~/layouts/ScheduleLayout.astro';
 
-const layouts = {
-  page: PageLayout,
-  assignment: AssignmentLayout,
-  module: ModuleLayout,
-  schedule: ScheduleLayout,
-};
-const Layout = layouts[Astro.locals.starlightRoute.entry.data.page_layout ?? 'page'] ?? PageLayout;
+// Only layouts that add something are listed; every other page (`page`, `module`, none) uses PageLayout.
+const layouts: Record<string, typeof PageLayout> = { assignment: AssignmentLayout, schedule: ScheduleLayout };
+const Layout = layouts[Astro.locals.starlightRoute.entry.data.page_layout ?? ''] ?? PageLayout;
 ---
 
 <Default>
