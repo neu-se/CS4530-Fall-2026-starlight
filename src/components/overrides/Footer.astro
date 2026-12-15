@@ -1,5 +1,7 @@
 ---
-// Starlight's footer plus the course copyright line (was footer_content in _config.yml).
+// Purpose  Footer. Replaces Starlight's `Footer` (astro.config.mjs > components): Starlight's own footer
+//          (last updated, pagination), then the course copyright line.
+// Data     FOOTER_HTML in site.config.mjs.
 import Default from '@astrojs/starlight/components/Footer.astro';
 import { FOOTER_HTML } from "../../../site.config.mjs";
 ---
@@ -12,6 +14,14 @@ import { FOOTER_HTML } from "../../../site.config.mjs";
     margin-top: 1.5rem;
     text-align: center;
     font-size: var(--sl-text-xs);
-    color: var(--sl-color-gray-3);
+    color: var(--sl-color-gray-2);
+  }
+  .site-footer :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--sl-color-gray-4);
+  }
+  .site-footer :global(a:hover) {
+    color: var(--sl-color-text-accent);
   }
 </style>

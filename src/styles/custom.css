@@ -215,55 +215,164 @@ starlight-toc nav a[aria-current='true'] {
   box-shadow: inset 2px 0 0 var(--sl-color-accent);
 }
 
-/* Labels: <span class="label label-red">Due ...</span> (Just the Docs `{: .label .label-red }`). */
-.label {
-  display: inline-block;
-  padding: 0.15em 0.6em;
-  margin: 0 0.25em;
-  border-radius: 0.25rem;
-  color: #fff;
-  background-color: #7253ed;
-  font-size: 0.75em;
+/* Page title and content typography */
+.content-panel h1#_top,
+.sl-markdown-content :is(h2, h3, h4) {
   font-weight: 600;
-  line-height: 1.5;
-  text-transform: uppercase;
-  vertical-align: middle;
-  letter-spacing: 0.02em;
 }
-.label-red { background-color: #dd2e2e; }
-.label-blue { background-color: #2869e6; }
-.label-green { background-color: #009c7b; }
-.label-yellow { background-color: #f7d12e; color: #44434d; }
-.label-purple { background-color: #7253ed; }
+.sl-markdown-content h2:not(.not-content *) {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+.sl-markdown-content a:not(.not-content *, .button-link) {
+  color: var(--sl-color-text-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.sl-markdown-content a:not(.not-content *, .button-link):hover {
+  text-decoration-thickness: 2px;
+}
+/* Nested lists sit a little apart from their parent item; markers are quieter than the text. */
+.sl-markdown-content li :is(ul, ol) {
+  margin-top: 0.25rem;
+}
+.sl-markdown-content li::marker {
+  color: var(--sl-color-gray-3);
+}
+/* Inline code: a light chip with a hairline edge. */
+.sl-markdown-content :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--cs-radius-xs);
+}
 
-/* Cards (announcements). */
+/* Tables */
+.sl-markdown-content table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cs-radius);
+  /* Wide tables scroll sideways inside the column instead of being cut off. */
+  overflow-x: auto;
+}
+.sl-markdown-content table :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+  padding: 0.55rem 0.85rem;
+}
+.sl-markdown-content table tr:last-child td {
+  border-bottom: 0;
+}
+/* Column headings only; a heading at the start of a row (Section 1, ...) reads like a normal cell. */
+.sl-markdown-content table thead th {
+  background: var(--sl-color-gray-6);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  text-align: start;
+  color: var(--sl-color-gray-2);
+}
+
+/* The section meeting times (SectionsTable) span the full column. */
+.sl-markdown-content table.sections-table {
+  display: table;
+  width: 100%;
+}
+.sl-markdown-content table.sections-table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Phones: one compact block per section (Section 1, then instructor, time and room), no sideways scroll. */
+@media (max-width: 40rem) {
+  .sl-markdown-content table.sections-table,
+  .sl-markdown-content table.sections-table :is(tbody, tr, th, td) {
+    display: block;
+    width: 100%;
+  }
+  .sl-markdown-content table.sections-table thead {
+    display: none;
+  }
+  .sl-markdown-content table.sections-table tr {
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .sl-markdown-content table.sections-table tr:last-child {
+    border-bottom: 0;
+  }
+  .sl-markdown-content table.sections-table :is(th, td) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .sl-markdown-content table.sections-table td {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+}
+
+/* Labels: <span class="label label-red">Due ...</span> (Just the Docs `{: .label .label-red }`).
+   Tinted text on a pale background of the same colour, so a due date stands out without shouting. */
+.label {
+  --label: var(--sl-color-gray-2);
+  display: inline-block;
+  padding: 0 0.45em;
+  margin: 0 0.25em;
+  border: 1px solid color-mix(in oklab, var(--label) 35%, transparent);
+  border-radius: var(--cs-radius-xs);
+  background-color: color-mix(in oklab, var(--label) 8%, transparent);
+  color: var(--label);
+  font-size: 0.875em;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  max-width: 100%;
+}
+/* Narrow phones: a long label ("Due Wednesday, Sep 23 by 5pm (ET)") wraps instead of widening the page. */
+@media (max-width: 30rem) {
+  .label { white-space: normal; }
+}
+.label-red { --label: var(--sl-color-text-accent); }
+.label-blue { --label: var(--cs-blue); }
+.label-green { --label: var(--cs-green); }
+
+/* Announcements */
 .announcement {
   border: 1px solid var(--sl-color-gray-5);
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 4px 14px rgba(0, 0, 0, 0.05);
-  padding: 0 1rem 1rem;
-  margin: 1.5rem 0;
+  border-radius: var(--cs-radius);
+  background: var(--sl-color-bg-nav);
+  padding: 1rem 1.25rem;
+  margin: 0 0 1rem;
 }
-.sl-markdown-content .announcement h2 {
-  font-size: var(--sl-text-h4);
-  margin-top: 1rem;
+.sl-markdown-content .announcement :is(h2, h3) {
+  margin: 0.15rem 0 0.5rem;
+  padding: 0;
+  border: 0;
+  font-size: var(--sl-text-xl);
 }
 .announcement-meta {
-  color: var(--sl-color-gray-3);
   font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-color-text-accent);
+}
+.announcement > div > :first-child {
+  margin-top: 0;
 }
 
 .button-link {
-  display: inline-block;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--sl-color-accent);
-  border-radius: 0.25rem;
-  color: var(--sl-color-accent);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: var(--cs-radius-sm);
+  color: var(--sl-color-white);
   font-size: var(--sl-text-sm);
+  font-weight: 600;
   text-decoration: none;
 }
 .button-link:hover {
-  background: var(--sl-color-accent-low);
+  border-color: var(--sl-color-accent);
+  color: var(--sl-color-text-accent);
 }
 
 /* Section calendars (was _sass/custom/schedule.scss). */
@@ -349,6 +458,11 @@ iframe.office-hours {
   max-width: 100%;
 }
 
+/* Starlight asides (:::note, :::caution, ...): the site's corner radius and a slimmer edge. */
+.starlight-aside {
+  border-radius: var(--cs-radius);
+  border-inline-start-width: 3px;
+}
 /* Highlighted paragraphs from the old colour scheme: <p class="note|important|highlight">. */
 p.important,
 p.note,
@@ -363,3 +477,38 @@ p.highlight { background: rgba(255, 235, 130, 0.2); border-left: 4px solid #e7af
 details {
   margin: 0 0 1em;
 }
+
+/* Previous / next links at the bottom of each page: compact instead of Starlight's large cards.
+   (Overrides Starlight's styles from here; Starlight itself is not modified.) */
+.pagination-links {
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+.pagination-links a {
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-color: var(--sl-color-hairline);
+  border-radius: var(--cs-radius);
+  box-shadow: none;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  color: var(--sl-color-gray-3);
+}
+.pagination-links a:hover {
+  border-color: var(--sl-color-accent);
+  background-color: var(--sl-color-accent-low);
+}
+.pagination-links .link-title {
+  font-size: var(--sl-text-base);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.pagination-links a:hover .link-title {
+  color: var(--sl-color-text-accent);
+}
+.pagination-links svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--sl-color-gray-3);
+}
+
