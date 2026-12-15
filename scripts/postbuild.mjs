@@ -1,20 +1,17 @@
-// Runs after `astro build` and prepares dist/ for any static host (Netlify, Cloudflare Pages, ...).
-// Redirects are written to dist/_redirects, the format Netlify and Cloudflare Pages both read.
+// Runs after `astro build` (npm run build) and prepares dist/ for hosting: GitHub Pages in production
+// (serves dist/ at the base path) and Netlify for test deployments (base path '/'; see netlify.toml).
 //
-// 1. Files over LARGE_FILE_LIMIT (25 MiB; some hosts refuse larger files) are removed from dist/
-//    and redirected to their copy on GitHub, so <base>/Slides/<file> keeps working
-//    (links rendered by <Lessons /> and pushed to Canvas already point at GitHub for these files).
-// 2. When BASE_PATH is not '/', Astro still writes pages at the root of dist/. They are moved under
-//    dist/<base>/ so every URL is served under the base path, and '/' redirects to it.
+// Files over LARGE_FILE_LIMIT (25 MiB; some hosts refuse larger files) are removed from dist/ and redirected
+// to their copy on GitHub. Links rendered by <Lessons /> and pushed to Canvas already point at GitHub for
+// these files; the redirect keeps <base>/Slides/<file> working on Netlify. Redirects go to dist/_redirects
+// (from public/_redirects), which Netlify reads and GitHub Pages ignores.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BASE_PATH, LARGE_FILE_LIMIT } from '../site.config.mjs';
+import { LARGE_FILE_LIMIT } from '../site.config.mjs';
 import { githubRawUrl, withBase } from '../src/lib/files.mjs';
 
 const DIST = path.join(process.cwd(), 'dist');
 const REDIRECTS = path.join(DIST, '_redirects');
-// Host configuration files that must stay at the root of the deploy.
-const ROOT_FILES = new Set(['_redirects', '_headers', '_routes.json']);
 
 function* walk(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -32,7 +29,6 @@ rules = rules.map((line) => {
   return [withBase(from), withBase(to), ...rest].join(' ');
 });
 
-// 1. Large files.
 const large = [];
 for (const file of walk(DIST)) {
   const { size } = fs.statSync(file);
@@ -43,21 +39,6 @@ for (const file of walk(DIST)) {
   console.log(`postbuild: ${rel} is ${(size / 2 ** 20).toFixed(1)} MiB (over LARGE_FILE_LIMIT), redirecting to GitHub`);
 }
 if (large.length) rules.push('', '# Files over LARGE_FILE_LIMIT, served from GitHub', ...large);
-
-// 2. Base path.
-if (BASE_PATH !== '/') {
-  const target = path.join(DIST, ...BASE_PATH.split('/').filter(Boolean));
-  const staging = path.join(process.cwd(), '.dist-staging');
-  fs.rmSync(staging, { recursive: true, force: true });
-  fs.renameSync(DIST, staging);
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.renameSync(staging, target);
-  for (const name of ROOT_FILES) {
-    if (fs.existsSync(path.join(target, name))) fs.renameSync(path.join(target, name), path.join(DIST, name));
-  }
-  rules.push('', '# The site lives under the base path', `/ ${BASE_PATH} 302`);
-  console.log(`postbuild: moved the site under ${BASE_PATH}`);
-}
 
 fs.writeFileSync(REDIRECTS, rules.join('\n').trimEnd() + '\n');
 console.log(`postbuild: done (${large.length} large file(s) redirected)`);

@@ -1,11 +1,11 @@
-name: Build and sync to Canvas
+name: Build, deploy to GitHub Pages, sync to Canvas
 
-# Builds the site on every push and pull request, so a broken page fails here before it is hosted.
-# Hosting is not done here: whoever hosts the site points their host (e.g. Netlify) at this
-# repository with build command `npm run build` and output directory `dist` (see the README).
+# main         -> build, publish to GitHub Pages (https://<owner>.github.io/<repo>/), then push
+#                 assignments, modules and the front page to Canvas
+# pull request -> build only, so a broken page fails the check before it is merged
 #
-# main         -> build, then push assignments, modules and the front page to Canvas
-# pull request -> build only
+# One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# The site's address comes from site.config.mjs (SITE_URL, BASE_PATH); see the README.
 on:
   push:
     branches:
@@ -15,19 +15,21 @@ on:
 
 concurrency:
   group: build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # A deploy in progress is never cancelled half-way; pull request builds are.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
+env:
+  # Optional repository variables (Settings > Secrets and variables > Actions > Variables), only for
+  # a custom domain. Unset, site.config.mjs uses the GitHub Pages address.
+  SITE_URL: ${{ vars.SITE_URL }}
+  BASE_PATH: ${{ vars.BASE_PATH }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
-    env:
-      # Optional repository variables (Settings > Secrets and variables > Actions > Variables):
-      # the hosted site's address and path, used for canonical URLs and the links pushed to Canvas.
-      SITE_URL: ${{ vars.SITE_URL }}
-      BASE_PATH: ${{ vars.BASE_PATH }}
     steps:
       # Actions are pinned to full commit SHAs (tag in the comment).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,8 +46,47 @@ jobs:
 
       - run: npm run build
 
+      - name: Upload the site for GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist # GitHub Pages serves it at the base path, /<repo>/
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Runs after the deploy, so Canvas only links to pages that are live. It rebuilds the site because the
+  # sync reads the built pages; without the Canvas secrets it does nothing.
+  canvas:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
       - name: Sync to Canvas
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
           CANVAS_COURSE_ID: ${{ secrets.CANVAS_COURSE_ID }}

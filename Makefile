@@ -1,4 +1,4 @@
-# `make` starts the live-reloading dev server at http://localhost:4321
+# `make` starts the live-reloading dev server at http://localhost:4321/CS4530-Fall-2026-starlight/
 serve: node_modules
 	npm run dev
 

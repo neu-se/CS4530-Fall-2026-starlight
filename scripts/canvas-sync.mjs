@@ -85,7 +85,7 @@ const pages = [...walk(DOCS)].map((file) => {
 
 /** Rendered page body (what Jekyll called page.content), taken from the built HTML. */
 function renderedContent(page) {
-  const htmlFile = path.join(DIST, ...BASE_PATH.split('/').filter(Boolean), page.urlPath, 'index.html');
+  const htmlFile = path.join(DIST, page.urlPath, 'index.html');
   const root = parseHtml(fs.readFileSync(htmlFile, 'utf8'));
   const content = root.querySelector('.sl-markdown-content');
   if (!content) throw new Error(`No content found in ${htmlFile}`);

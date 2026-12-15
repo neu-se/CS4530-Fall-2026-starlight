@@ -1,4 +1,4 @@
-# Redirects (the _redirects format Netlify and Cloudflare Pages read). Old Jekyll URLs -> new Starlight URLs.
+# Redirects, read by Netlify (test deployments; GitHub Pages ignores this file). Old Jekyll URLs -> new Starlight URLs.
 # Redirects for files over LARGE_FILE_LIMIT are appended at build time (scripts/postbuild.mjs).
 /Activities/Module01%20Activity/ /activities/module01-activity/ 301
 /Activities/Module01%20Activity /activities/module01-activity/ 301

@@ -1,5 +1,5 @@
 # CS4530, Fall 2026: Fundamentals of Software Engineering
-This repository contains the source for the website for Northeastern's CS4530, Fall 2026 class. If you are looking to browse the site, you should visit it directly, at its hosted address. If you are looking to edit the site, then you have come to the right place!
+This repository contains the source for the website for Northeastern's CS4530, Fall 2026 class. If you are looking to browse the site, you should visit it directly, at [https://neu-se.github.io/CS4530-Fall-2026-starlight/](https://neu-se.github.io/CS4530-Fall-2026-starlight/). If you are looking to edit the site, then you have come to the right place!
 
 ### Websites for prior versions of this class:
 * [Summer 2026](https://neu-se.github.io/CS4530-Summer-2026)
@@ -42,6 +42,8 @@ This website is built with [Astro Starlight](https://starlight.astro.build), a s
 | `src/styles/custom.css` | The site's look: Starlight variables, course tokens, and styles for Markdown and Starlight markup. |
 | `scripts/` | `postbuild.mjs` (prepares `dist/` for hosting) and `canvas-sync.mjs` (pushes pages to Canvas). |
 | `public/` | Files served as-is: `Slides/`, `Examples/`, `assets/`. |
+| `.github/workflows/build.yml` | Builds every push and pull request; on `main`, deploys to GitHub Pages and runs the Canvas sync. |
+| `netlify.toml` | Build settings for the Netlify test deployments (pull request previews). |
 
 #### The home page
 The home page (`src/content/docs/index.mdx`) is a landing page built from components. Its wording is in `index.mdx`; everything else is read from content that already exists, so a new semester edits that content, not the components:
@@ -70,7 +72,7 @@ Write links between pages as site-root paths (e.g. `[IP1](/assignments/ip1/)`); 
 * **Stay on Starlight's extension points.** Configuration, CSS variables, the three component overrides, `routeMiddleware`, and content collections. Do not edit or copy files from `node_modules/@astrojs/starlight`.
 * **Keep it lean.** Add a component, option or style only for something the current site shows; remove what nothing uses. Use tokens, not literal colours or sizes.
 * **Check a change** with `npm run build` (it must finish without errors), then look at the affected pages with `npm run preview` at phone (390px) and desktop widths, in light and dark mode.
-* **Publishing:** pushing to `main` runs the Canvas sync, which overwrites the synced assignments, modules and front page in Canvas (and redeploys the site, if the host builds from `main`). Use a pull request for anything that needs review: GitHub Actions builds it, so a broken page shows up as a failed check.
+* **Publishing:** pushing to `main` deploys the production site to GitHub Pages and then runs the Canvas sync, which overwrites the synced assignments, modules and front page in Canvas. Use a pull request for anything that needs review: GitHub Actions builds it (a broken page fails the check) and Netlify posts a preview link.
 
 ### Local development environment
 
@@ -86,7 +88,7 @@ $ npm ci
 ```bash
 $ npm run dev
 ```
-1. Point your web browser to [http://localhost:4321](http://localhost:4321)
+1. Point your web browser to [http://localhost:4321/CS4530-Fall-2026-starlight/](http://localhost:4321/CS4530-Fall-2026-starlight/) (the site is served under the same base path as on GitHub Pages).
 1. Your web browser reloads automatically after you make a change.
 
 ### Canvas Sync
@@ -96,17 +98,12 @@ The Canvas sync plugin benefits from some metadata on assignments (e.g. due date
 
 To use this on a new repository, configure the GitHub secrets `CANVAS_BASE_URL`, `CANVAS_COURSE_ID` and `CANVAS_TOKEN`. The sync is the script `scripts/canvas-sync.mjs`, which runs after the site is built (`npm run canvas-sync`); it pushes pages with `page_layout: assignment` (and a `due_date`) as assignments and pages with `page_layout: module` (and `lessons`) as modules. Ideally, after this course offering is complete, the script should be extracted to its own module for better reusability. See the GitHub Actions configuration in this repo (`.github/workflows/build.yml`).
 
-### Hosting the site
-This repository does not deploy the site itself: GitHub Actions (`.github/workflows/build.yml`) builds every push and pull request, and runs the Canvas sync on `main`. Any static host that builds from a Git repository (Netlify, Cloudflare Pages, GitHub Pages, ...) can serve it:
+### Hosting: GitHub Pages (production) and Netlify (test deployments)
+**Production** is [GitHub Pages](https://pages.github.com), at `https://<owner>.github.io/<repo>/`. The workflow `.github/workflows/build.yml` builds every push and pull request; on `main` it then deploys the site to GitHub Pages and, after that, runs the Canvas sync. The address is worked out from `GITHUB_REPO` in `site.config.mjs`, so a new repository needs no change. To set this up on a new repository:
+1. Settings > Pages > Build and deployment > Source: **GitHub Actions** (once).
+1. Push to `main`. The deploy job's summary links to the live site.
+1. For a custom domain instead, set the repository variables `SITE_URL` (e.g. `https://cs4530.example.edu`) and `BASE_PATH` (`/`) under Settings > Secrets and variables > Actions > Variables, and add the domain under Settings > Pages.
 
-| Setting | Value |
-|---|---|
-| Build command | `npm run build` |
-| Output (publish) directory | `dist` |
-| Node.js version | the one in `.nvmrc` |
-| Environment variable `SITE_URL` | the site's public address, e.g. `https://cs4530.example.edu` |
-| Environment variable `BASE_PATH` | only when the site is served under a sub-path, e.g. `/CS4530-Fall-2026/` |
+**Test deployments** are built by [Netlify](https://www.netlify.com), as for earlier semesters. Netlify is not used for the production site. Each pull request (and, if branch deploys are turned on, each branch) is deployed to its own public address, and Netlify posts the link on the pull request; the [Netlify control panel](https://app.netlify.com) (GitHub sign-in) lists every deploy. The build settings are in `netlify.toml`, so setting up a new repository only takes *Add new site > Import an existing project* in Netlify; turn on *Branch deploys: All branches* under Site configuration > Build & deploy if every branch should get a preview. Netlify deploys are served at the root of their address, so they build with base path `/`, and they never run the Canvas sync.
 
-Set `SITE_URL` (and `BASE_PATH`, if used) as repository variables too (Settings > Secrets and variables > Actions > Variables), so the links the Canvas sync pushes point at the hosted site.
-
-Old Jekyll URLs are redirected by `public/_redirects`, a format Netlify and Cloudflare Pages read. Files in `public/` larger than 25 MiB (`LARGE_FILE_LIMIT` in `site.config.mjs`, such as some slide decks) are left out of `dist/` and served from GitHub instead, so the site deploys on hosts with a file size limit; the build handles this automatically.
+Old Jekyll URLs are redirected by `public/_redirects` on Netlify (GitHub Pages ignores this file). Files in `public/` larger than 25 MiB (`LARGE_FILE_LIMIT` in `site.config.mjs`, such as some slide decks) are left out of the deployed site and served from GitHub instead; the build handles this automatically.

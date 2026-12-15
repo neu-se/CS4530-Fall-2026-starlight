@@ -1,7 +1,6 @@
 # build output
 dist/
 .astro/
-.dist-staging/
 
 # dependencies
 node_modules/

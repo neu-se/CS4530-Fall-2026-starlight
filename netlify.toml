@@ -1,0 +1,10 @@
+# Netlify test deployments (deploy previews for pull requests and branch deploys); not production.
+# Production is GitHub Pages (.github/workflows/build.yml). Netlify reads this file, so the site needs no
+# build settings in the Netlify UI: import the repository and these apply.
+#
+# A Netlify deploy is served at the root of its own address, so it builds with base path '/' and with that
+# address as SITE_URL (DEPLOY_URL is set by Netlify for every deploy). The Canvas sync never runs here.
+# Node.js comes from .nvmrc; redirects from public/_redirects (old URLs, slides over LARGE_FILE_LIMIT).
+[build]
+  command = "SITE_URL=$DEPLOY_URL BASE_PATH=/ npm run build"
+  publish = "dist"
