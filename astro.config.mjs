@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import { BASE_PATH, GITHUB_BRANCH, GITHUB_REPO, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './site.config.mjs';
+import { BASE_PATH, GITHUB_REPO, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './site.config.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { baseUrlPlugin } from './src/plugins/base-url.mjs';
 
@@ -19,7 +19,6 @@ export default defineConfig({
       description: SITE_DESCRIPTION,
       // "Last updated" on every page, taken from git history (CI checks out with fetch-depth: 0).
       lastUpdated: true,
-      editLink: { baseUrl: `https://github.com/${GITHUB_REPO}/edit/${GITHUB_BRANCH}/` },
       social: [{ icon: 'github', label: 'GitHub', href: `https://github.com/${GITHUB_REPO}` }],
       customCss: ['./src/styles/custom.css'],
       components: {

@@ -18,7 +18,7 @@ export const SITE_URL = (process.env.SITE_URL || 'https://cs4530-fall-2026.pages
 // Override with the BASE_PATH environment variable.
 export const BASE_PATH = ('/' + (process.env.BASE_PATH || '/').replace(/^\/+|\/+$/g, '') + '/').replace(/^\/\/$/, '/');
 
-// GitHub repository and branch that hold this site. Used for "Edit page" links, and to serve
+// GitHub repository and branch that hold this site. Used for the GitHub link in the header, and to serve
 // files that are too large for Cloudflare Pages (see LARGE_FILE_LIMIT) straight from GitHub.
 export const GITHUB_REPO = 'neu-se/CS4530-Fall-2026-starlight';
 export const GITHUB_BRANCH = 'main';
