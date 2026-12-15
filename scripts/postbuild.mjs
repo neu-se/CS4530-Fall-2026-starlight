@@ -1,7 +1,8 @@
-// Runs after `astro build` and prepares dist/ for Cloudflare Pages.
+// Runs after `astro build` and prepares dist/ for any static host (Netlify, Cloudflare Pages, ...).
+// Redirects are written to dist/_redirects, the format Netlify and Cloudflare Pages both read.
 //
-// 1. Cloudflare Pages rejects a deploy that contains any file over 25 MiB. Large slide decks are
-//    removed from dist/ and redirected to their copy on GitHub, so <base>/Slides/<file> keeps working
+// 1. Files over LARGE_FILE_LIMIT (25 MiB; some hosts refuse larger files) are removed from dist/
+//    and redirected to their copy on GitHub, so <base>/Slides/<file> keeps working
 //    (links rendered by <Lessons /> and pushed to Canvas already point at GitHub for these files).
 // 2. When BASE_PATH is not '/', Astro still writes pages at the root of dist/. They are moved under
 //    dist/<base>/ so every URL is served under the base path, and '/' redirects to it.
@@ -12,7 +13,7 @@ import { githubRawUrl, withBase } from '../src/lib/files.mjs';
 
 const DIST = path.join(process.cwd(), 'dist');
 const REDIRECTS = path.join(DIST, '_redirects');
-// Files Cloudflare reads from the root of the deploy.
+// Host configuration files that must stay at the root of the deploy.
 const ROOT_FILES = new Set(['_redirects', '_headers', '_routes.json']);
 
 function* walk(dir) {
@@ -39,9 +40,9 @@ for (const file of walk(DIST)) {
   const rel = path.relative(DIST, file).split(path.sep).join('/');
   large.push(`${withBase('/' + rel.split('/').map(encodeURIComponent).join('/'))} ${githubRawUrl(rel)} 302`);
   fs.rmSync(file);
-  console.log(`postbuild: ${rel} is ${(size / 2 ** 20).toFixed(1)} MiB (over the Cloudflare limit), redirecting to GitHub`);
+  console.log(`postbuild: ${rel} is ${(size / 2 ** 20).toFixed(1)} MiB (over LARGE_FILE_LIMIT), redirecting to GitHub`);
 }
-if (large.length) rules.push('', '# Files over the Cloudflare Pages size limit', ...large);
+if (large.length) rules.push('', '# Files over LARGE_FILE_LIMIT, served from GitHub', ...large);
 
 // 2. Base path.
 if (BASE_PATH !== '/') {

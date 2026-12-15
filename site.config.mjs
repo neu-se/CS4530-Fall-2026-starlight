@@ -10,21 +10,23 @@ export const FOOTER_HTML =
   '&copy; 2026 Adeel Bhutta and Mitch Wand. Released under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a> license';
 
 // Public URL of the production site. Used for canonical URLs, the sitemap, and the links pushed into Canvas.
-// Override with the SITE_URL environment variable (e.g. once a custom domain is attached in Cloudflare).
+// Set the SITE_URL environment variable to the hosted address (in the host's build settings, and as a
+// repository variable for the Canvas sync in .github/workflows/build.yml).
 export const SITE_URL = (process.env.SITE_URL || 'https://cs4530-fall-2026.pages.dev').replace(/\/$/, '');
 
-// Path the site is served under, e.g. '/' (Cloudflare Pages default) or '/CS4530-Fall-2026/'.
+// Path the site is served under, e.g. '/' (the site at the root of its domain) or '/CS4530-Fall-2026/'.
 // Every link (markdown, partials, Canvas) is resolved against it — write links in content as
 // site-root paths like `/assignments/ip1/` and they will work under any base.
 // Override with the BASE_PATH environment variable.
 export const BASE_PATH = ('/' + (process.env.BASE_PATH || '/').replace(/^\/+|\/+$/g, '') + '/').replace(/^\/\/$/, '/');
 
 // GitHub repository and branch that hold this site. Used for the GitHub link in the header, and to serve
-// files that are too large for Cloudflare Pages (see LARGE_FILE_LIMIT) straight from GitHub.
+// files that are too large for static hosts (see LARGE_FILE_LIMIT) straight from GitHub.
 export const GITHUB_REPO = 'neu-se/CS4530-Fall-2026-starlight';
 export const GITHUB_BRANCH = 'main';
 
-// Cloudflare Pages refuses to deploy any single file larger than 25 MiB.
+// Files larger than this are left out of dist/ and served from GitHub instead (scripts/postbuild.mjs), because
+// some static hosts (e.g. Cloudflare Pages) refuse files over 25 MiB. Keeps the site deployable on any host.
 export const LARGE_FILE_LIMIT = 25 * 1024 * 1024;
 
 // Page whose content is pushed to the Canvas course front page by scripts/canvas-sync.mjs

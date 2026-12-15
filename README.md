@@ -1,5 +1,5 @@
 # CS4530, Fall 2026: Fundamentals of Software Engineering
-This repository contains the source for the website for Northeastern's CS4530, Fall 2026 class. If you are looking to browse the site, you should visit it directly, at [https://cs4530-fall-2026.pages.dev/](https://cs4530-fall-2026.pages.dev/). If you are looking to edit the site, then you have come to the right place!
+This repository contains the source for the website for Northeastern's CS4530, Fall 2026 class. If you are looking to browse the site, you should visit it directly, at its hosted address. If you are looking to edit the site, then you have come to the right place!
 
 ### Websites for prior versions of this class:
 * [Summer 2026](https://neu-se.github.io/CS4530-Summer-2026)
@@ -40,7 +40,7 @@ This website is built with [Astro Starlight](https://starlight.astro.build), a s
 | `src/lib/` | Shared helpers: course data (`course.ts`), dates in Eastern time (`dates.mjs`), URLs and the base path (`files.mjs`). |
 | `src/routeData.ts` | Starlight route middleware: hides one-item "On this page" lists and previous/next links on overview pages. |
 | `src/styles/custom.css` | The site's look: Starlight variables, course tokens, and styles for Markdown and Starlight markup. |
-| `scripts/` | `postbuild.mjs` (prepares `dist/` for Cloudflare) and `canvas-sync.mjs` (pushes pages to Canvas). |
+| `scripts/` | `postbuild.mjs` (prepares `dist/` for hosting) and `canvas-sync.mjs` (pushes pages to Canvas). |
 | `public/` | Files served as-is: `Slides/`, `Examples/`, `assets/`. |
 
 #### The home page
@@ -70,7 +70,7 @@ Write links between pages as site-root paths (e.g. `[IP1](/assignments/ip1/)`); 
 * **Stay on Starlight's extension points.** Configuration, CSS variables, the three component overrides, `routeMiddleware`, and content collections. Do not edit or copy files from `node_modules/@astrojs/starlight`.
 * **Keep it lean.** Add a component, option or style only for something the current site shows; remove what nothing uses. Use tokens, not literal colours or sizes.
 * **Check a change** with `npm run build` (it must finish without errors), then look at the affected pages with `npm run preview` at phone (390px) and desktop widths, in light and dark mode.
-* **Publishing:** pushing to `main` deploys the production site and runs the Canvas sync, which overwrites the synced assignments, modules and front page in Canvas. Use a pull request (it gets a preview link) for anything that needs review.
+* **Publishing:** pushing to `main` runs the Canvas sync, which overwrites the synced assignments, modules and front page in Canvas (and redeploys the site, if the host builds from `main`). Use a pull request for anything that needs review: GitHub Actions builds it, so a broken page shows up as a failed check.
 
 ### Local development environment
 
@@ -94,17 +94,19 @@ The GitHub Actions build system for this site is configured to automatically pus
 
 The Canvas sync plugin benefits from some metadata on assignments (e.g. due date) and lectures (e.g. list of lessons and curricular materials). Hence, the assignments and lectures in this site include a few extra front-matter definitions at the top of each page.
 
-To use this on a new repository, configure the GitHub secrets `CANVAS_BASE_URL`, `CANVAS_COURSE_ID` and `CANVAS_TOKEN`. The sync is the script `scripts/canvas-sync.mjs`, which runs after the site is built (`npm run canvas-sync`); it pushes pages with `page_layout: assignment` (and a `due_date`) as assignments and pages with `page_layout: module` (and `lessons`) as modules. Ideally, after this course offering is complete, the script should be extracted to its own module for better reusability. See the GitHub Actions configuration in this repo (`.github/workflows/deploy.yml`).
+To use this on a new repository, configure the GitHub secrets `CANVAS_BASE_URL`, `CANVAS_COURSE_ID` and `CANVAS_TOKEN`. The sync is the script `scripts/canvas-sync.mjs`, which runs after the site is built (`npm run canvas-sync`); it pushes pages with `page_layout: assignment` (and a `due_date`) as assignments and pages with `page_layout: module` (and `lessons`) as modules. Ideally, after this course offering is complete, the script should be extracted to its own module for better reusability. See the GitHub Actions configuration in this repo (`.github/workflows/build.yml`).
 
-### Automatic website previews
-This repository is built by GitHub Actions and deployed to [Cloudflare Pages](https://pages.cloudflare.com), which hosts both the production site (the `main` branch) and previews. Each pull request is automatically deployed to a publicly-accessible web address, allowing for an easy preview/review of what the site will look like given some change. The easiest way to use this workflow is to create a pull request: the build will add a comment on the pull request with a link to the current deploy preview of the site as it is in that pull request. As you push more commits to the pull request, the preview will continue to update. Alternatively, you can log into the Cloudflare dashboard (Workers & Pages) and view the complete deployment history, with direct links to all deploy previews.
+### Hosting the site
+This repository does not deploy the site itself: GitHub Actions (`.github/workflows/build.yml`) builds every push and pull request, and runs the Canvas sync on `main`. Any static host that builds from a Git repository (Netlify, Cloudflare Pages, GitHub Pages, ...) can serve it:
 
-To set this up on a new repository:
-1. Create the Cloudflare Pages project once (the name is the `CLOUDFLARE_PROJECT_NAME` repository variable, default `cs4530-fall-2026`):
-```bash
-$ npx wrangler pages project create cs4530-fall-2026 --production-branch=main
-```
-1. Configure the GitHub secrets `CLOUDFLARE_API_TOKEN` (an API token with the *Cloudflare Pages: Edit* permission) and `CLOUDFLARE_ACCOUNT_ID`.
-1. Optionally, set the repository variables `SITE_URL` (e.g. once a custom domain is attached) and `BASE_PATH` (to serve the site under a sub-path, e.g. `/CS4530-Fall-2026/`).
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Output (publish) directory | `dist` |
+| Node.js version | the one in `.nvmrc` |
+| Environment variable `SITE_URL` | the site's public address, e.g. `https://cs4530.example.edu` |
+| Environment variable `BASE_PATH` | only when the site is served under a sub-path, e.g. `/CS4530-Fall-2026/` |
 
-Cloudflare Pages does not accept files larger than 25 MiB. Larger files in `public/` (such as some slide decks) are served from GitHub instead; the build handles this automatically.
+Set `SITE_URL` (and `BASE_PATH`, if used) as repository variables too (Settings > Secrets and variables > Actions > Variables), so the links the Canvas sync pushes point at the hosted site.
+
+Old Jekyll URLs are redirected by `public/_redirects`, a format Netlify and Cloudflare Pages read. Files in `public/` larger than 25 MiB (`LARGE_FILE_LIMIT` in `site.config.mjs`, such as some slide decks) are left out of `dist/` and served from GitHub instead, so the site deploys on hosts with a file size limit; the build handles this automatically.

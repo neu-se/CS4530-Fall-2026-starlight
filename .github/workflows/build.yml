@@ -1,0 +1,53 @@
+name: Build and sync to Canvas
+
+# Builds the site on every push and pull request, so a broken page fails here before it is hosted.
+# Hosting is not done here: whoever hosts the site points their host (e.g. Netlify) at this
+# repository with build command `npm run build` and output directory `dist` (see the README).
+#
+# main         -> build, then push assignments, modules and the front page to Canvas
+# pull request -> build only
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      # Optional repository variables (Settings > Secrets and variables > Actions > Variables):
+      # the hosted site's address and path, used for canonical URLs and the links pushed to Canvas.
+      SITE_URL: ${{ vars.SITE_URL }}
+      BASE_PATH: ${{ vars.BASE_PATH }}
+    steps:
+      # Actions are pinned to full commit SHAs (tag in the comment).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history, for the "Last updated" dates
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # `npm ci` installs exactly what package-lock.json says, and fails if it is out of date.
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Sync to Canvas
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
+          CANVAS_COURSE_ID: ${{ secrets.CANVAS_COURSE_ID }}
+          CANVAS_BASE_URL: ${{ secrets.CANVAS_BASE_URL }}
+        run: npm run canvas-sync

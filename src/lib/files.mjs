@@ -18,7 +18,7 @@ export function withBase(url, base = BASE_PATH) {
   return b + url;
 }
 
-/** URL for a file in public/ that is too large for Cloudflare Pages: served from GitHub instead. */
+/** URL of a file in public/ on GitHub, for files over LARGE_FILE_LIMIT (left out of the deployed site). */
 export function githubRawUrl(publicPath) {
   return `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/public/${encodePath(publicPath.replace(/^\//, ''))}`;
 }
@@ -33,7 +33,7 @@ export function isTooLarge(publicPath) {
 
 /**
  * URL of a slide deck in public/Slides/, e.g. slideUrl('Module 01.pdf') -> '<base>/Slides/Module%2001.pdf'.
- * Decks over the Cloudflare size limit link straight to GitHub.
+ * Decks over LARGE_FILE_LIMIT link straight to GitHub.
  */
 export function slideUrl(file) {
   const rel = `Slides/${file}`;

@@ -18,9 +18,6 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
-# local Cloudflare/wrangler state and secrets
-.wrangler/
-.dev.vars*
 
 # editors and operating systems
 .vscode/

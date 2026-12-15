@@ -1,5 +1,5 @@
-# Cloudflare Pages redirects. Old Jekyll URLs -> new Starlight URLs.
-# Redirects for slides over the 25 MiB Cloudflare file limit are appended at build time (scripts/postbuild.mjs).
+# Redirects (the _redirects format Netlify and Cloudflare Pages read). Old Jekyll URLs -> new Starlight URLs.
+# Redirects for files over LARGE_FILE_LIMIT are appended at build time (scripts/postbuild.mjs).
 /Activities/Module01%20Activity/ /activities/module01-activity/ 301
 /Activities/Module01%20Activity /activities/module01-activity/ 301
 /Activities/Module01%20Activity.html /activities/module01-activity/ 301

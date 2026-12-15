@@ -27,7 +27,7 @@ if (!CANVAS_BASE_URL || !CANVAS_COURSE_ID || !CANVAS_TOKEN) {
 const ROOT = process.cwd();
 const DOCS = path.join(ROOT, 'src/content/docs');
 const DIST = path.join(ROOT, 'dist');
-const SITE_ORIGIN = SITE_URL; // e.g. https://cs4530-fall-2026.pages.dev
+const SITE_ORIGIN = SITE_URL; // the hosted site's address, from site.config.mjs
 const SITE_BASE = SITE_URL + BASE_PATH.replace(/\/$/, ''); // site URL including the base path
 
 // ---------------------------------------------------------------- Canvas API

@@ -1,8 +1,8 @@
 ---
 // Purpose  Slide links (PDF / PPT) for one lecture module (was _includes/lesson.html).
 // Used by  Each src/content/docs/modules/*.mdx, where the page places <Lessons />.
-// Data     The page's `lessons:` front matter; files live in public/Slides/. Decks over the Cloudflare size
-//          limit link straight to GitHub (slideUrl in src/lib/files.mjs). The same list is pushed to Canvas.
+// Data     The page's `lessons:` front matter; files live in public/Slides/. Decks over LARGE_FILE_LIMIT
+//          (site.config.mjs) link straight to GitHub (slideUrl in src/lib/files.mjs). The same list is pushed to Canvas.
 import { slideUrl } from '~/lib/files.mjs';
 import Icon from './Icon.astro';
 
