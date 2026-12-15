@@ -1,14 +1,18 @@
 ---
-// Announcement cards (was _layouts/announcement.html).
-// Announcements live in src/content/announcements/*.md. Newest first.
-//   <Announcements />          every announcement
-//   <Announcements latest />   only the most recent one, plus a link to all of them (home page)
+// Purpose  Announcement cards, newest first (was _layouts/announcement.html in the Jekyll site).
+// Used by  announcements.mdx (all), index.mdx and overview.mdx (`latest`: the newest one plus a link to all).
+// Data     src/content/announcements/*.md (`title`, `date`, Markdown body).
+// Props    `latest` shows only the newest; `level={3}` renders titles as h3 when placed under another h2.
 import { getCollection, render } from 'astro:content';
 import { withBase } from '~/lib/files.mjs';
+import Icon from './Icon.astro';
 
 interface Props {
   latest?: boolean;
+  /** Heading level of each announcement title (2 by default; 3 when placed under another h2). */
+  level?: 2 | 3;
 }
+const Heading = Astro.props.level === 3 ? 'h3' : 'h2';
 
 const all = (await getCollection('announcements')).sort(
   (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0) || b.id.localeCompare(a.id),
@@ -17,21 +21,17 @@ const shown = Astro.props.latest ? all.slice(0, 1) : all;
 const items = await Promise.all(shown.map(async (a) => ({ ...a, Content: (await render(a)).Content })));
 
 const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const minutes = (body = '') => Math.round(body.split(/\s+/).filter(Boolean).length / 180);
 ---
 
 {
-  items.map(({ data, body, Content }) => (
+  items.map(({ data, Content }) => (
     <div class="announcement">
-      <h2>{data.title}</h2>
-      <span class="announcement-meta">
-        {data.date && <>{fmtDate(data.date)} &middot; </>}
-        {minutes(body)} min read
-      </span>
+      <Heading>{data.title}</Heading>
+      {data.date && <span class="announcement-meta">{fmtDate(data.date)}</span>}
       <div>
         <Content />
       </div>
     </div>
   ))
 }
-{Astro.props.latest && <p><a class="button-link" href={withBase('/announcements/')}>Announcements</a></p>}
+{Astro.props.latest && <p><a class="button-link" href={withBase('/announcements/')}>Read all announcements <Icon name="arrow-right" /></a></p>}
