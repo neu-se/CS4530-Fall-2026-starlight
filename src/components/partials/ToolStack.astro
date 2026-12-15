@@ -1,0 +1,67 @@
+---
+// Purpose  The tools the course uses, with their logos, each linking to the tool's own site.
+// Used by  src/layouts/PageLayout.astro, below the content of the page named by TOOLS_PAGE (Tutorials).
+// Data     TOOLS in site.config.mjs; logo files in public/assets/icons/tools/ (sources in icons-credits.json).
+import { withBase } from '~/lib/files.mjs';
+import { TOOLS } from '../../../site.config.mjs';
+---
+
+<h2 id="course-tools">Course tools</h2>
+<ul class="ts not-content">
+  {
+    TOOLS.map((t) => (
+      <li>
+        <a class="ts__row" href={t.href} rel="noopener">
+          <span class="ts__icon">
+            <img src={withBase(`/assets/icons/tools/${t.icon}`)} alt="" width="24" height="24" loading="lazy" />
+          </span>
+          <span class="ts__body">
+            <span class="ts__name">{t.name}</span>
+            <span class="ts__use">{t.use}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+<p class="ts__legal">Product names and logos are trademarks of their owners.</p>
+
+<style>
+  .ts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ts li { margin: 0; }
+  .ts__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .ts__row:hover { border-color: var(--sl-color-accent); }
+  .ts__row:hover .ts__name { color: var(--sl-color-text-accent); }
+  .ts__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--cs-radius-sm);
+    background: var(--cs-surface-light);
+    box-shadow: inset 0 0 0 1px var(--sl-color-hairline);
+  }
+  .ts__icon img { width: 1.4rem; height: 1.4rem; object-fit: contain; }
+  .ts__body { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+  .ts__name { font-weight: 600; }
+  .ts__use { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+  .ts__legal { font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+</style>

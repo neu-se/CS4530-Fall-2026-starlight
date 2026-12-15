@@ -44,3 +44,17 @@ export const CHILD_PAGE_GROUPS = {
 // address the first one goes to.
 export const OFFICE_HOURS_PAGE = 'staff';
 export const OFFICE_HOURS_URL = 'https://officehours.khoury.northeastern.edu/';
+
+// The course tools, listed below the content of TOOLS_PAGE (a page id: the Tutorials overview).
+// `icon` is a file in public/assets/icons/tools/ (real logos; see icons-credits.json there for their sources).
+export const TOOLS_PAGE = 'tutorials';
+export const TOOLS = [
+  { name: 'TypeScript', icon: 'typescript.svg', use: 'Every line of the project, client and server', href: 'https://www.typescriptlang.org/' },
+  { name: 'React', icon: 'react.svg', use: 'The GameNite user interface', href: 'https://react.dev/' },
+  { name: 'Node.js', icon: 'nodejs.svg', use: 'The server and the build tools', href: 'https://nodejs.org/' },
+  { name: 'Vitest', icon: 'vitest.svg', use: 'Unit tests and coverage reports', href: 'https://vitest.dev/' },
+  { name: 'Playwright', icon: 'playwright.svg', use: 'End-to-end tests in a real browser', href: 'https://playwright.dev/' },
+  { name: 'Git', icon: 'git.svg', use: 'Branches, commits and merges', href: 'https://git-scm.com/' },
+  { name: 'GitHub', icon: 'github.svg', use: 'Pull requests, code review and CI', href: 'https://github.com/' },
+  { name: 'VS Code', icon: 'visual-studio-code.svg', use: 'The editor the tutorials assume', href: 'https://code.visualstudio.com/' },
+];
