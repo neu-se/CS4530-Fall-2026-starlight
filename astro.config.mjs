@@ -21,6 +21,8 @@ export default defineConfig({
       lastUpdated: true,
       social: [{ icon: 'github', label: 'GitHub', href: `https://github.com/${GITHUB_REPO}` }],
       customCss: ['./src/styles/custom.css'],
+      // Hides one-item "On this page" lists and previous/next links on section overview pages.
+      routeMiddleware: './src/routeData.ts',
       components: {
         // Both wrap Starlight's own component; Starlight itself is not modified.
         MarkdownContent: './src/components/overrides/MarkdownContent.astro',
