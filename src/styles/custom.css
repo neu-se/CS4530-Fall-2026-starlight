@@ -115,6 +115,106 @@ kbd {
   --sl-content-width: 80rem;
 }
 
+/* Header: black bar with a red rule, in both colour modes. */
+header.header {
+  background-color: var(--cs-header-bg);
+  border-bottom: 2px solid var(--nu-red);
+}
+header.header .site-title {
+  color: var(--cs-header-text-strong);
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  gap: 0.6rem;
+}
+header.header .site-title::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 1.5rem;
+  border-radius: var(--cs-radius-xs);
+  background: var(--nu-red);
+}
+header.header site-search > button {
+  background-color: var(--cs-header-raised);
+  border-color: var(--cs-header-line);
+  color: var(--cs-header-text);
+}
+/* Wider search box on larger screens, so "Search course materials" reads as the way to find things. */
+@media (min-width: 50rem) {
+  header.header site-search > button {
+    min-width: 18rem;
+  }
+}
+header.header site-search > button:hover {
+  border-color: var(--cs-header-text);
+  color: var(--cs-header-text-strong);
+}
+header.header site-search kbd {
+  background-color: var(--cs-header-line);
+  color: var(--cs-header-text);
+}
+header.header .social-icons a,
+header.header starlight-theme-select,
+header.header starlight-theme-select select,
+header.header .right-group label {
+  color: var(--cs-header-text);
+}
+header.header .social-icons a:hover {
+  color: var(--cs-header-text-strong);
+}
+header.header .social-icons::after {
+  border-color: var(--cs-header-line);
+}
+starlight-menu-button button {
+  background-color: var(--cs-header-raised);
+  color: var(--cs-header-text-strong);
+  box-shadow: none;
+  border: 1px solid var(--cs-header-line);
+}
+
+/* Sidebar. Top-level entries look the same whether they are a group (Calendar) or a single
+   page (Staff); the pages inside a group are smaller and lighter. */
+.sidebar-content a {
+  border-radius: var(--cs-radius-sm);
+  color: var(--sl-color-gray-2);
+}
+.sidebar-content summary .large,
+.sidebar-content a.large {
+  font-size: var(--sl-text-base);
+  font-weight: 500;
+  color: var(--sl-color-white);
+}
+.sidebar-content a:hover {
+  background-color: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+/* The current page: red text on a pale tint, with a red bar on its left edge. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  color: var(--sl-color-text-accent);
+  background-color: var(--sl-color-accent-low);
+  box-shadow: inset 3px 0 0 var(--sl-color-accent);
+  font-weight: 500;
+}
+/* Pages inside a group: indented less than Starlight's default. */
+.sidebar-content ul ul li {
+  margin-inline-start: 0.25rem;
+  padding-inline-start: 0.25rem;
+  border-inline-start-color: var(--sl-color-gray-5);
+}
+
+/* "On this page": slightly larger links, and a red bar beside the section being read. */
+starlight-toc nav a {
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
+}
+starlight-toc nav a[aria-current='true'] {
+  color: var(--sl-color-text-accent);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--sl-color-accent);
+}
+
 /* Labels: <span class="label label-red">Due ...</span> (Just the Docs `{: .label .label-red }`). */
 .label {
   display: inline-block;
