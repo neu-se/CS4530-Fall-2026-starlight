@@ -1,0 +1,116 @@
+---
+// Purpose  Every deadline of the term on one horizontal track (vertical below 60rem).
+// Used by  src/content/docs/index.mdx ("Project deadlines" section).
+// Data     getDeadlines() in src/lib/course.ts: `calendar.deadlines` + `calendar.items` in calendar/index.md.
+// Client   The inline script greys out past deadlines and marks the next one, on the reader's clock.
+import { formatDate, getDeadlines } from '~/lib/course';
+import { withBase } from '~/lib/files.mjs';
+
+const deadlines = await getDeadlines();
+---
+
+<ol class="tl">
+  {
+    deadlines.map((d) => (
+      <li class="tl__item" data-due={d.due.toISOString()}>
+        <span class="tl__dot" aria-hidden="true" />
+        <span class="tl__date">
+          <time datetime={d.due.toISOString()}>{formatDate(d.due, { month: 'short', day: 'numeric' })}</time>
+          <span class="tl__state" />
+        </span>
+        {d.page ? (
+          <a class="tl__name" href={withBase(d.page)}>{d.name}</a>
+        ) : (
+          <span class="tl__name">{d.name}</span>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>('.tl')) {
+    const now = Date.now();
+    let next: HTMLElement | null = null;
+    for (const li of list.querySelectorAll<HTMLElement>('.tl__item')) {
+      const past = new Date(li.dataset.due!).getTime() < now;
+      li.classList.toggle('is-done', past);
+      if (!past && !next) next = li;
+    }
+    if (next) {
+      next.classList.add('is-next');
+      next.querySelector('.tl__state')!.textContent = 'Next';
+    }
+  }
+</script>
+
+<style>
+  .tl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .tl__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0 !important;
+    padding: 1.25rem 1.25rem 0.5rem 0;
+  }
+  .tl__dot {
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--sl-color-gray-5);
+    border: 2px solid var(--sl-color-bg);
+  }
+  .tl__date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tl__state {
+    font-size: var(--sl-text-xs);
+    color: var(--nu-red);
+  }
+  .tl__name {
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  a.tl__name {
+    align-self: flex-start;
+  }
+  a.tl__name:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .is-done .tl__dot { background: var(--sl-color-gray-3); }
+  .is-done .tl__name { color: var(--sl-color-gray-3); }
+  .is-next .tl__dot { background: var(--nu-red); box-shadow: 0 0 0 4px color-mix(in oklab, var(--nu-red) 25%, transparent); }
+  /* Below tablet width the deadlines run down the page instead of breaking into uneven rows. */
+  @media (max-width: 60rem) {
+    .tl {
+      grid-template-columns: minmax(0, 1fr);
+      border-top: 0;
+      border-left: 1px solid var(--sl-color-hairline);
+      margin-left: 6px;
+    }
+    .tl__item { padding: 0 0 1.25rem 1.25rem; }
+    .tl__dot { top: 0.3rem; left: -6px; }
+  }
+</style>

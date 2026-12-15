@@ -1,0 +1,71 @@
+---
+// Purpose  One section of the home page: an h2 (with an optional link beside it), an optional lead line,
+//          then the slotted content. Sections are divided by a hairline rule.
+// Used by  src/content/docs/index.mdx, e.g.
+//            <HomeSection id="modules" title="..." lead="..." link={{ text: '...', href: '/modules/' }}>
+//              <ModuleList />
+//            </HomeSection>
+// Props    `id` is the anchor (#modules) and must be unique on the page. `prose` keeps Starlight's text
+//          styles for Markdown or tables in the slot; leave it off for components (they style themselves).
+//          With no slot content, only the heading row is rendered (the "staff" section).
+interface Props {
+  id: string;
+  title: string;
+  lead?: string;
+  link?: { text: string; href: string };
+  /** true when the content is Markdown or a table and should keep the site's text styles. */
+  prose?: boolean;
+}
+import { withBase } from '~/lib/files.mjs';
+const { id, title, lead, link, prose = false } = Astro.props;
+---
+
+<section class="home-section" id={id} aria-labelledby={`${id}-title`}>
+  <div class="home-section__head not-content">
+    <div class="home-section__title">
+      <h2 id={`${id}-title`}>{title}</h2>
+      {
+        link && (
+          <a class="home-link" href={withBase(link.href)}>
+            {link.text}
+            <span aria-hidden="true">→</span>
+          </a>
+        )
+      }
+    </div>
+    {lead && <p>{lead}</p>}
+  </div>
+  {Astro.slots.has('default') && <div class:list={['home-section__body', { 'not-content': !prose }]}><slot /></div>}
+</section>
+
+<style>
+  .home-section {
+    padding-block: var(--cs-space-section);
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .home-section__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+  }
+  .home-section__head:not(:last-child) {
+    margin-bottom: 1.25rem;
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--sl-text-h2);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  @media (max-width: 50rem) {
+    .home-section { padding-block: 1.25rem 1.5rem; }
+    .home-section__head:not(:last-child) { margin-bottom: 1rem; }
+  }
+  .home-section__head p {
+    max-width: 65ch;
+    margin: 0.5rem 0 0;
+    color: var(--sl-color-gray-2);
+  }
+</style>

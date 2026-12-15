@@ -1,7 +1,7 @@
 // Site-wide settings shared by astro.config.mjs, the components, and the scripts in scripts/.
 // Edit these once per semester (the equivalent of Jekyll's _config.yml).
 
-export const SITE_TITLE = 'CS4530, Fall 2026';
+export const SITE_TITLE = 'CS 4530, Fall 2026';
 export const SITE_TAGLINE = 'Fundamentals of Software Engineering';
 export const SITE_DESCRIPTION =
   'Northeastern University CS 4530 "Fundamentals of Software Engineering", Fall 2026. Professors Adeel Bhutta and Mitch Wand.';
@@ -30,6 +30,15 @@ export const LARGE_FILE_LIMIT = 25 * 1024 * 1024;
 // (its path under src/content/docs, without the extension). The site's own home page
 // (index.mdx) is a landing page built from components, so Canvas gets the written overview.
 export const CANVAS_HOME_PAGE = 'overview';
+
+// Links in the row under the home page introduction. They follow the buttons set in index.mdx
+// (`hero.actions`); a page already linked there is not repeated.
+export const HOME_LINKS = [
+  { text: 'Calendar', href: '/calendar/' },
+  { text: 'Assignments', href: '/assignments/' },
+  { text: 'Modules', href: '/modules/' },
+  { text: 'Office hours', href: '/staff/#office-hours' },
+];
 
 // Section overview pages whose list of pages is split into groups, in this order. Keys are the overview
 // page's id; `pages` are page ids (their path under src/content/docs, without the extension). A page that

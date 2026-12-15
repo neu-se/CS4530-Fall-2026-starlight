@@ -27,6 +27,8 @@ export default defineConfig({
         // Both wrap Starlight's own component; Starlight itself is not modified.
         MarkdownContent: './src/components/overrides/MarkdownContent.astro',
         Footer: './src/components/overrides/Footer.astro',
+        // Home page hero (pages with `hero:` front matter): text and buttons from index.mdx.
+        Hero: './src/components/overrides/Hero.astro',
       },
       // Sidebar order within each group comes from `sidebar.order` in each page's front matter
       // (the old Jekyll `nav_order`). Add a page to a folder and it shows up automatically.

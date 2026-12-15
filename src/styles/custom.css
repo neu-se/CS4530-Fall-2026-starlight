@@ -446,6 +446,37 @@ details {
   color: var(--sl-color-gray-3);
 }
 
+/* ------------------------------------------------------------------
+   Home page (src/content/docs/index.mdx and src/components/home/)
+   ------------------------------------------------------------------ */
+/* Sections sit flush and are divided by a thin rule (HomeSection): no gap between the blocks. */
+[data-has-hero] .sl-markdown-content > .home-section {
+  margin-top: 0;
+}
+/* The last section runs straight into the footer: no extra space below it. */
+[data-has-hero] .sl-markdown-content > .home-section:last-child {
+  padding-bottom: 0;
+}
+.home-section .home-section__body .quick-links {
+  margin-bottom: 0;
+}
+/* Latest announcement and upcoming deadlines side by side (7 + 5 of the page's 12 columns).
+   On narrower screens the deadlines come first, so a phone shows the next one on the first screen. */
+@media (min-width: 60rem) {
+  [data-has-hero] .home-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  [data-has-hero] .home-grid > :first-child { grid-column: span 7; }
+  [data-has-hero] .home-grid > :nth-child(2) { grid-column: span 5; }
+}
+@media (max-width: 59.99rem) {
+  [data-has-hero] .home-grid > .deadlines { order: -1; }
+}
+[data-has-hero] .home-grid {
+  margin-bottom: 0;
+}
+
 /* A row of buttons at the top of a page ("Join office hours" on the staff page; see PageLayout). */
 .page-actions {
   display: flex;
@@ -486,3 +517,16 @@ details {
   color: var(--sl-color-text-accent);
 }
 
+/* The link beside a home page section heading. */
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: var(--sl-color-text-accent);
+  text-decoration: none;
+}
+.home-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

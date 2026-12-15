@@ -1,0 +1,171 @@
+---
+// Purpose  Home page header. Replaces Starlight's `Hero` (astro.config.mjs > components); Starlight only
+//          renders it on pages with `hero:` front matter, i.e. src/content/docs/index.mdx.
+//          Left: hero.title, hero.tagline and hero.actions, then HOME_LINKS (a page already linked by an
+//          action is not repeated). Right: a "course at a glance" panel (term, instructors, sections, office hours).
+// Data     index.mdx `hero:`; site.config.mjs SITE_TITLE ("Fall 2026" is the part after the comma) and
+//          HOME_LINKS; calendar/index.md `calendar.dates`; src/content/staff (role "Instructor");
+//          calendar/s*.md (one per lecture section). Nothing course-specific is typed in this file.
+// Client   The inline script replaces the term with "Fall 2026 · Week N of M" (or "starts ...") on the
+//          reader's clock, because the site is static.
+// Edit     New semester: edit the data above, not this file. Below 60rem only the term row is shown.
+import { getCollection } from 'astro:content';
+import { getSections, getTerm } from '~/lib/course';
+import { withBase } from '~/lib/files.mjs';
+import { HOME_LINKS, SITE_TITLE } from '../../../site.config.mjs';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
+
+const termName = SITE_TITLE.replace(/^.*?,\s*/, ''); // "Fall 2026"
+const term = await getTerm();
+const sections = await getSections();
+const instructors = (await getCollection('staff'))
+  .filter((s) => s.data.role === 'Instructor')
+  .map((s) => s.data.name)
+  .sort();
+
+const path = (href: string) => href.replace(/#.*$/, '');
+const links = [
+  ...actions.map((a) => ({ text: a.text, href: a.link, primary: a.variant === 'primary' })),
+  ...HOME_LINKS.filter((l) => !actions.some((a) => path(a.link) === path(l.href))).map((l) => ({ ...l, primary: false })),
+];
+---
+
+<div class="home-hero not-content">
+  <div class="home-hero__intro">
+    <h1 id="_top" data-page-title set:html={title} />
+    {tagline && <p class="home-hero__lead" set:html={tagline} />}
+    {
+      links.length > 0 && (
+        <nav class="home-hero__links" aria-label="Course pages">
+          {links.map(({ text, href, primary }) => (
+            <a class:list={['home-btn', primary ? 'home-btn--primary' : 'home-btn--secondary']} href={withBase(href)}>
+              {text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+  <dl class="home-hero__info" aria-label="Course at a glance">
+    <div class="home-hero__term">
+      <dt>Term</dt>
+      <dd data-term={termName} data-start={term.start?.toISOString()} data-weeks={term.weeks}>{termName}</dd>
+    </div>
+    {
+      instructors.length > 0 && (
+        <div>
+          <dt>{instructors.length === 1 ? 'Instructor' : 'Instructors'}</dt>
+          <dd>{instructors.join(', ')}</dd>
+        </div>
+      )
+    }
+    {
+      sections.length > 0 && (
+        <div>
+          <dt>Lecture sections</dt>
+          <dd>
+            <a href="#sections">{sections.length} sections, times and rooms</a>
+          </dd>
+        </div>
+      )
+    }
+    <div>
+      <dt>Office hours</dt>
+      <dd>
+        <a href={withBase('/staff/#office-hours')}>Schedule and how to join</a>
+      </dd>
+    </div>
+  </dl>
+</div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('.home-hero__term dd');
+  const { term, start, weeks } = el?.dataset ?? {};
+  if (el && term && start && weeks) {
+    const begins = new Date(start);
+    const week = Math.floor((Date.now() - begins.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
+    const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric' });
+    el.textContent =
+      week < 1 ? `${term}, starts ${day.format(begins)}`
+      : week <= Number(weeks) ? `${term} · Week ${week} of ${weeks}`
+      : term;
+  }
+</script>
+
+<style>
+  .home-hero {
+    display: grid;
+    gap: 1.25rem 3rem;
+    padding-block: 2rem var(--cs-space-section);
+  }
+  @media (min-width: 60rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      align-items: start;
+    }
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--sl-text-h1);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+    text-wrap: balance;
+  }
+  .home-hero__lead {
+    max-width: 65ch;
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-lg);
+    line-height: var(--sl-line-height);
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+  .home-hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  /* Course at a glance: label above value, one quiet panel. */
+  .home-hero__info {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+  }
+  .home-hero__info dt {
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    color: var(--sl-color-gray-3);
+  }
+  .home-hero__info dd {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .home-hero__info a {
+    color: var(--sl-color-text-accent);
+  }
+
+  /* Phones and tablets: a tighter header, so the next deadline (first on small screens) is on the
+     first screen. The panel keeps only the term; the rest is in the links row and the sections below. */
+  @media (max-width: 59.99rem) {
+    .home-hero { padding-block: 1.25rem 1rem; }
+    .home-hero__info { order: -1; padding: 0; border: 0; background: none; }
+    .home-hero__info > :not(.home-hero__term) { display: none; }
+    .home-hero__term dt { display: none; }
+    .home-hero__term dd { color: var(--sl-color-text-accent); }
+  }
+  @media (max-width: 50rem) {
+    .home-hero__lead { font-size: var(--sl-text-base); }
+    .home-hero__links { gap: 0.4rem; margin-top: 1rem; }
+    .home-hero__links :global(.home-btn) { min-height: 2.25rem; padding: 0 0.75rem; }
+  }
+</style>

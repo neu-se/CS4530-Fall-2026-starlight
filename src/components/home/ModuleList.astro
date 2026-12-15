@@ -1,0 +1,58 @@
+---
+// Purpose  Every lecture module, numbered and in course order, as a list in columns linking to each module.
+// Used by  src/content/docs/index.mdx ("Lecture materials" section).
+// Data     getModules() in src/lib/course.ts: the module pages in src/content/docs/modules/ and their titles
+//          ("3 - Test Adequacy" -> number 3, title "Test Adequacy"). Add a module page and it appears here.
+import { getModules } from '~/lib/course';
+import { withBase } from '~/lib/files.mjs';
+
+const modules = await getModules();
+---
+
+<ol class="ml">
+  {
+    modules.map((m) => (
+      <li>
+        <a href={withBase(m.href)}>
+          {m.num && <span class="ml__num">{m.num}</span>}
+          <span class="ml__title">{m.title}</span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .ml {
+    columns: 3 15rem;
+    column-gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ml li {
+    margin: 0 !important;
+    break-inside: avoid;
+  }
+  .ml a {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    line-height: 1.4;
+  }
+  .ml a:hover .ml__title {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .ml__num {
+    flex: none;
+    min-width: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-text-accent);
+  }
+</style>
