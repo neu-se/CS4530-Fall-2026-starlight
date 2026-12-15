@@ -1,16 +1,118 @@
 /* Course styles (ported from _sass/ of the Jekyll site). */
 
-/* Northeastern red accent (was _sass/color_schemes/neu.scss). */
 :root {
-  --sl-color-accent-low: #3f0a0f;
-  --sl-color-accent: #e8505d;
-  --sl-color-accent-high: #ffd0d4;
-  --neu-red: #d41b2c;
+  /* Course tokens (--nu-* brand, --cs-* course site). Use these, or Starlight's --sl-* tokens,
+     instead of literal colours and sizes in components. */
+  --nu-red: #c8102e; /* filled buttons, date tiles, header rule */
+  --nu-red-dark: #9d0c24; /* hover on red fills */
+  --cs-on-red: #fff; /* text on a red fill */
+  --cs-blue: #8fb3ff; /* secondary status colours: label-blue, calendar announcements */
+  --cs-green: #6fd3b0; /* label-green */
+  /* White panel behind third-party content that assumes a light page (tool logos, Google Calendar). */
+  --cs-surface-light: #fff;
+  /* The header is a black bar in both colour modes, so it has its own fixed greys. */
+  --cs-header-bg: #141414;
+  --cs-header-raised: #1c1c1c;
+  --cs-header-line: #444;
+  --cs-header-text: #d6d6d6;
+  --cs-header-text-strong: #fff;
+
+  /* Dark mode (Starlight's default palette, neutralised and in NU red). Secondary text (gray-2/3)
+     is kept light enough to read comfortably on the near-black background. */
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #ececec;
+  --sl-color-gray-2: #d2d2d2;
+  --sl-color-gray-3: #ababab;
+  --sl-color-gray-4: #7a7a7a;
+  --sl-color-gray-5: #3a3a3a;
+  --sl-color-gray-6: #262626;
+  --sl-color-black: #161616;
+  --sl-color-accent-low: #3d0710;
+  --sl-color-accent: #f0435c;
+  --sl-color-accent-high: #ffc9d1;
+  --sl-color-text-accent: #ff7d90;
+
+  /* Fonts: Starlight's default system stacks (--sl-font, --sl-font-mono) are kept on purpose,
+     so text renders in each reader's own UI font, with nothing to download. */
+  /* Type scale (Starlight's own size tokens, set once here and used by every page and component):
+     page title 32px, section heading 24px, subheading 20px on phones; 40 / 28 / 22px from 50em up.
+     Body text stays 16px with a 1.6 line height. */
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.25rem;
+  --sl-text-h4: 1.125rem;
+  --sl-text-h5: 1rem;
+  --sl-line-height: 1.6;
+  --sl-line-height-headings: 1.25;
+  /* Space between the big blocks of a page (home page sections). */
+  --cs-space-section: 2rem;
+
+  /* The sidebar shares the page background (in both modes); a thin rule separates them. */
+  --sl-color-bg-sidebar: var(--sl-color-bg);
+
+  /* Shared shapes: cards and panels use --cs-radius, buttons, chips and icon tiles --cs-radius-sm,
+     inline marks (labels, inline code, legend swatches) --cs-radius-xs. */
+  --cs-radius: 0.5rem;
+  --cs-radius-sm: 0.375rem;
+  --cs-radius-xs: 0.25rem;
 }
+@media (min-width: 50em) {
+  :root {
+    --sl-text-h1: 2.5rem;
+    --sl-text-h2: 1.75rem;
+    --sl-text-h3: 1.375rem;
+    --sl-text-h4: 1.125rem;
+  }
+}
+/* Light mode: charcoal text on warm white. */
 :root[data-theme='light'] {
-  --sl-color-accent-low: #f9d3d6;
-  --sl-color-accent: #d41b2c;
-  --sl-color-accent-high: #6b0d16;
+  --sl-color-white: #1f1f1f;
+  --sl-color-gray-1: #2a2a28;
+  --sl-color-gray-2: #403f3c;
+  --sl-color-gray-3: #66645f;
+  --sl-color-gray-4: #8f8c86;
+  --sl-color-gray-5: #dcd9d3;
+  --sl-color-gray-6: #eeece8;
+  --sl-color-gray-7: #f6f5f2;
+  --sl-color-black: #fdfcfa;
+  --sl-color-hairline: #e7e4df;
+  --sl-color-accent-low: #fbe4e8;
+  --sl-color-accent: #c8102e;
+  --sl-color-accent-high: #7a0a1c;
+  --sl-color-text-accent: #c8102e;
+  --cs-blue: #1d5bd6;
+  --cs-green: #0a7a5c;
+}
+
+/* Code shows the characters students type: no ligatures (=> stays =>, === stays ===). */
+code,
+pre,
+kbd {
+  font-variant-ligatures: none;
+}
+
+/* Wider content column. Starlight caps it at 45rem, so on wide screens the
+   "On this page" column took most of the space; calendars and tables need the room. */
+@media (min-width: 72rem) {
+  :root {
+    --sl-content-width: 54rem;
+  }
+}
+/* "On this page" column: Starlight gives it half of the spare width, so on wide screens it
+   grew far wider than its links. Keep it as wide as the left sidebar; the content column
+   takes the rest and sits centred in it. */
+@media (min-width: 72rem) {
+  .right-sidebar-container {
+    width: var(--sl-sidebar-width);
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: auto;
+    width: calc(100% - var(--sl-sidebar-width));
+  }
+}
+/* The home page (splash template, no sidebar) uses a wide column. */
+:root[data-has-hero] {
+  --sl-content-width: 80rem;
 }
 
 /* Labels: <span class="label label-red">Due ...</span> (Just the Docs `{: .label .label-red }`). */
