@@ -1,5 +1,7 @@
-// Site-wide settings shared by astro.config.mjs, the components, and the scripts in scripts/.
-// Edit these once per semester (the equivalent of Jekyll's _config.yml).
+// Purpose  The course's settings, in one place (Jekyll's _config.yml): imported by astro.config.mjs,
+//          the components and scripts/. Course content (pages, calendar, staff) is in src/content/.
+// Edit     New semester: the title, description and footer; SITE_URL / GITHUB_REPO for a new repository;
+//          the page ids and lists below if pages are renamed. Values here are not repeated elsewhere.
 
 export const SITE_TITLE = 'CS 4530, Fall 2026';
 export const SITE_DESCRIPTION =

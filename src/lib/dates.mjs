@@ -1,6 +1,7 @@
-// Date helpers for the course calendar and the Canvas sync.
-// Calendar dates look like "2026/09/23" or "2026/09/23 5:00pm ET".
-// Assignment due dates look like "Wednesday Sep 23, 2026 5:00pm (ET)".
+// Purpose  Date parsing and formatting in the course time zone (TIME_ZONE, Eastern), with no dependencies,
+//          shared by the components and by scripts/canvas-sync.mjs (plain .mjs so Node can import it).
+// Formats  Calendar dates (calendar/*.md):  "2026/09/23" or "2026/09/23 5:00pm".
+//          Assignment `due_date`:          "Wednesday Sep 23, 2026 5:00pm (ET)".
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

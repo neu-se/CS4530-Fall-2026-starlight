@@ -1,3 +1,10 @@
+// Purpose  The content collections and their front matter schemas. A build fails when a page's front matter
+//          does not match, so this file is the reference for what each page may set.
+//            docs           every page (src/content/docs): Starlight's schema + the course fields below
+//            staff          src/content/staff/*.md, read by StaffList and the home page header
+//            announcements  src/content/announcements/*.md, read by Announcements
+//            i18n           Starlight UI text overrides (src/content/i18n/en.json)
+// Edit     Add a field here before using it in content; remove it only when no content uses it.
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';

@@ -1,6 +1,13 @@
 ---
-// Wraps Starlight's own MarkdownContent (unchanged) in the layout named by the page's
-// `page_layout:` front matter, like Jekyll layouts. Layouts live in src/layouts/.
+// Purpose  Page body wrapper. Replaces Starlight's `MarkdownContent` (astro.config.mjs > components) and
+//          renders Starlight's own component, unchanged, inside the layout named by `page_layout:`:
+//            assignment -> src/layouts/AssignmentLayout.astro  (due-date banner)
+//            schedule   -> src/layouts/ScheduleLayout.astro    (section calendar)
+//            anything else (page, module, none) -> src/layouts/PageLayout.astro
+// Notes    `module` needs no layout of its own: module pages place <Lessons /> themselves, and
+//          scripts/canvas-sync.mjs reads `page_layout: module` to build Canvas modules.
+// Edit     To add a layout: create it in src/layouts/, list it in `layouts` below, and add its name to
+//          the `page_layout` enum in src/content.config.ts.
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import AssignmentLayout from '~/layouts/AssignmentLayout.astro';
 import PageLayout from '~/layouts/PageLayout.astro';

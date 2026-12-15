@@ -21,15 +21,56 @@ This repository contains the source for the website for Northeastern's CS4530, F
 All materials in this repository (the lectures, assignments, and also the site itself) are released under the [Creative Commons Attribution-ShareAlike 4.0 License](https://creativecommons.org/licenses/by-sa/4.0/). Please feel free to reuse or remix these materials in your class. If you do, we'd love to hear your thoughts.
 
 ### About this site
-This website is built using [Astro Starlight](https://starlight.astro.build), a static website generator that takes Markdown files as input and outputs a nicely structured website according to some template. The Starlight template is used unmodified, as a pinned npm dependency; the course-specific pieces sit on top of it:
+This website is built with [Astro Starlight](https://starlight.astro.build), a static site generator that turns Markdown into a documentation-style website. Starlight is used unmodified, as a pinned npm dependency; the course-specific pieces sit on top of it, and each of those files opens with a short header (`Purpose`, `Used by`, `Data`, `Edit`) saying what it does and where its data comes from.
 
-* `src/content/docs/` - every page of the site, as Markdown (`.md`) or MDX (`.mdx`). The URL of a page is its path in this folder. Pages pick a layout with `page_layout:` in their front matter (`page`, `module`, `assignment` or `schedule`), and are ordered in the sidebar with `sidebar: order:`.
-* `src/content/staff/` and `src/content/announcements/` - one Markdown file per staff member and per announcement.
-* `src/layouts/` - the layouts; `src/components/partials/` - reusable pieces used from MDX pages (e.g. `<Lessons />` on module pages).
-* `public/` - files served as-is, such as `Slides/`, `Examples/` and `assets/`.
-* `site.config.mjs` - the course title, site URL, base path and GitHub repository.
+#### Where things live
+| Path | What it is |
+|---|---|
+| `src/content/docs/` | Every page, as Markdown (`.md`) or MDX (`.mdx`). The URL is the path in this folder. Front matter picks a layout (`page_layout: assignment \| schedule \| module`), the sidebar position (`sidebar: order:`), and the section a page is listed under (`parent:`). |
+| `src/content/docs/calendar/index.md` | The term's data: `calendar.dates` (first Monday, number of weeks), `calendar.deadlines` and `calendar.items`. The home page, section calendars and deadline lists all read it. |
+| `src/content/docs/calendar/s*.md` | One page per lecture section: `instructor`, `location`, `dates` and the section's `weeks`. |
+| `src/content/staff/`, `src/content/announcements/` | One Markdown file per staff member and per announcement. |
+| `src/content.config.ts` | The front matter every page may use (a build fails on anything else). |
+| `site.config.mjs` | The course's settings: title, URL, base path, repository, home page links, child page groups, office hours, course tools. |
+| `astro.config.mjs` | Starlight configuration: sidebar, component overrides, route middleware, stylesheet. |
+| `src/components/overrides/` | The three Starlight components the site replaces: `Hero` (home page header), `MarkdownContent` (picks the layout), `Footer`. Each wraps or replaces one Starlight component. |
+| `src/layouts/` | Page layouts: `PageLayout` (default), `AssignmentLayout` (due-date banner), `ScheduleLayout` (section calendar). |
+| `src/components/partials/` | Pieces used from MDX pages and layouts (`<Lessons />`, `<StaffList />`, `<SectionsTable />`, ...). |
+| `src/components/home/` | Pieces used only by the home page (`<HomeSection>`, `<ModuleList />`, `<TermTimeline />`). |
+| `src/lib/` | Shared helpers: course data (`course.ts`), dates in Eastern time (`dates.mjs`), URLs and the base path (`files.mjs`). |
+| `src/routeData.ts` | Starlight route middleware: hides one-item "On this page" lists and previous/next links on overview pages. |
+| `src/styles/custom.css` | The site's look: Starlight variables, course tokens, and styles for Markdown and Starlight markup. |
+| `scripts/` | `postbuild.mjs` (prepares `dist/` for Cloudflare) and `canvas-sync.mjs` (pushes pages to Canvas). |
+| `public/` | Files served as-is: `Slides/`, `Examples/`, `assets/`. |
+
+#### The home page
+The home page (`src/content/docs/index.mdx`) is a landing page built from components. Its wording is in `index.mdx`; everything else is read from content that already exists, so a new semester edits that content, not the components:
+
+| On the home page | Comes from |
+|---|---|
+| Title, introduction and buttons | `hero:` front matter in `index.mdx` |
+| Links after the buttons | `HOME_LINKS` in `site.config.mjs` |
+| Term and current week, instructors, number of sections | `SITE_TITLE`, `calendar.dates` in `calendar/index.md`, `src/content/staff/` (role `Instructor`), `calendar/s*.md` |
+| Latest announcement | `src/content/announcements/` |
+| Upcoming deadlines and the project deadline timeline | `calendar.deadlines` and `calendar.items` in `calendar/index.md` |
+| Lecture sections table | `instructor`, `location` and `dates` of `calendar/s*.md` |
+| Lecture materials | the titles of `modules/*.mdx` |
+| Course resources | `src/components/partials/QuickLinks.astro` |
+
+To add a section, wrap content in `<HomeSection id="..." title="..." lead="...">` in `index.mdx`. The written course description is `overview.mdx` ("Course overview" in the sidebar); that page, not the home page, is what the Canvas sync pushes to the Canvas front page (`CANVAS_HOME_PAGE`).
+
+#### Look and feel
+All styling is in `src/styles/custom.css` and in each component's `<style>` block. Colours, type sizes, corner radii and spacing are CSS variables: Starlight's own (`--sl-color-*`, `--sl-text-*`) and the course tokens at the top of `custom.css` (`--nu-red`, `--cs-radius`, `--cs-radius-sm`, `--cs-radius-xs`, `--cs-space-section`, ...). Text uses the reader's system fonts.
 
 Write links between pages as site-root paths (e.g. `[IP1](/assignments/ip1/)`); they are resolved against the configured base path when the site is built.
+
+#### Working on the site (people and AI agents)
+* **Course content belongs to the instructors.** Pages, announcements, assignments, modules, the calendar and staff files are edited by the course staff. Changes to the site's code should not reword them; if a code change needs a content change, say so rather than making it.
+* **Data first.** Before adding a value to a component, check whether it already exists in content or in `site.config.mjs`, and read it from there. Each file's header names its data source.
+* **Stay on Starlight's extension points.** Configuration, CSS variables, the three component overrides, `routeMiddleware`, and content collections. Do not edit or copy files from `node_modules/@astrojs/starlight`.
+* **Keep it lean.** Add a component, option or style only for something the current site shows; remove what nothing uses. Use tokens, not literal colours or sizes.
+* **Check a change** with `npm run build` (it must finish without errors), then look at the affected pages with `npm run preview` at phone (390px) and desktop widths, in light and dark mode.
+* **Publishing:** pushing to `main` deploys the production site and runs the Canvas sync, which overwrites the synced assignments, modules and front page in Canvas. Use a pull request (it gets a preview link) for anything that needs review.
 
 ### Local development environment
 

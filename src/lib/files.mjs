@@ -1,4 +1,7 @@
-// URL helpers shared by the partials (Astro) and the Node scripts in scripts/.
+// Purpose  URL helpers shared by the components and the Node scripts in scripts/ (plain .mjs so Node can import it).
+//            withBase(url)   prefix BASE_PATH onto a site-root path ("/assignments/ip1/")
+//            slideUrl(file)  URL of a deck in public/Slides/, or its GitHub copy when over LARGE_FILE_LIMIT
+//            githubRawUrl()  raw.githubusercontent.com URL of a file in public/ (used by postbuild.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { BASE_PATH, GITHUB_BRANCH, GITHUB_REPO, LARGE_FILE_LIMIT } from '../../site.config.mjs';

@@ -1,5 +1,26 @@
-/* Course styles (ported from _sass/ of the Jekyll site). */
+/* ==================================================================
+   Course styles: everything the site changes about Starlight's look.
+   Registered as `customCss` in astro.config.mjs. Starlight's own files are not modified: this file
+   sets Starlight's documented CSS variables (--sl-*) and styles its markup from the outside.
+   Unlayered, so it wins over Starlight's `@layer starlight.*` rules without !important.
 
+   Rules
+   - Use tokens, never literal colours or sizes: Starlight's --sl-* (colours, --sl-text-* sizes) or the
+     course tokens defined below (--nu-* brand red, --cs-* radii, spacing, header and status colours).
+     A colour that must differ by mode is set in both :root (dark, Starlight's default) and
+     :root[data-theme='light'].
+   - Fonts are the reader's system fonts (Starlight's default stacks). Do not add web fonts.
+   - Component-specific styles live in the component's own <style> block; this file holds the
+     site-wide theme and styles for markup that comes from Markdown or from Starlight.
+
+   Contents
+   1. Tokens: palette (dark, then light), type scale, radii, spacing. Northeastern red marks links,
+      the current page and dates that matter; charcoal on warm white in light mode, near-black in dark.
+   2. Layout widths: content column, "On this page" column
+   3. Header, sidebar, "On this page"
+   4. Content: headings, links, lists, inline code, tables, labels, announcements, asides, pagination
+   5. Home page and buttons
+   ================================================================== */
 :root {
   /* Course tokens (--nu-* brand, --cs-* course site). Use these, or Starlight's --sl-* tokens,
      instead of literal colours and sizes in components. */

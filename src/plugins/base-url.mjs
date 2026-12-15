@@ -1,6 +1,7 @@
-// Sätteri (Astro's Markdown processor) hast plugin: prefixes the site base path onto root-relative
-// links in markdown/MDX content, so `[IP1](/assignments/ip1/)` and `![](/Assignments/ip1/ActionsTab.png)`
-// work under any BASE_PATH (the job `{{ site.baseurl }}` did in the Jekyll site).
+// Purpose  Markdown (Sätteri hast) plugin, registered in astro.config.mjs: prefixes BASE_PATH onto
+//          root-relative href/src/poster attributes in content, so `[IP1](/assignments/ip1/)` and
+//          `![](/Assignments/ip1/ActionsTab.png)` work under any base path (Jekyll's {{ site.baseurl }}).
+//          Does nothing while BASE_PATH is '/'.
 import { withBase } from '../lib/files.mjs';
 
 const ATTRS = ['href', 'src', 'poster'];

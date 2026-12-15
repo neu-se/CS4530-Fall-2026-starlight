@@ -1,6 +1,10 @@
 ---
-// Default layout (`page_layout: page`, or none).
-// Pages with `has_children: true` get a list of their child pages after the content (Just the Docs' has_toc).
+// Purpose  The default layout (`page_layout: page`, `module`, or none; see overrides/MarkdownContent.astro).
+//          Around the page's own content it adds, only where they apply:
+//            - "Join office hours" buttons on OFFICE_HOURS_PAGE (staff)
+//            - the list of child pages on pages with `has_children: true` (ChildPages)
+//            - the course tools on TOOLS_PAGE (tutorials) (ToolStack)
+// Data     Page ids and the office hours URL come from site.config.mjs.
 import ChildPages from '~/components/partials/ChildPages.astro';
 import ToolStack from '~/components/partials/ToolStack.astro';
 import { OFFICE_HOURS_PAGE, OFFICE_HOURS_URL, TOOLS_PAGE } from '../../site.config.mjs';

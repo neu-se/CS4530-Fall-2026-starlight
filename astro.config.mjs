@@ -1,11 +1,14 @@
 // @ts-check
+// Purpose  Astro + Starlight configuration: the sidebar, the three component overrides
+//          (src/components/overrides/), the route middleware (src/routeData.ts), custom.css and the
+//          base-path Markdown plugin. Course values (title, URL, base path, repo) live in site.config.mjs.
+// Docs     https://starlight.astro.build/reference/configuration/
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { BASE_PATH, GITHUB_REPO, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from './site.config.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { baseUrlPlugin } from './src/plugins/base-url.mjs';
 
-// https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
