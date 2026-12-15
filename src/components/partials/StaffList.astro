@@ -1,41 +1,304 @@
 ---
-// Staff cards for one role (was _layouts/staffer.html + the loops in staff.md).
-// Staff live in src/content/staff/*.md; photos in public/assets/images/.
-import { getCollection, render } from 'astro:content';
+// Purpose  Staff cards for one role (was _layouts/staffer.html): large cards for instructors, a compact
+//          photo grid for TAs.
+// Used by  src/content/docs/staff.mdx:  <StaffList role="Instructor" />  <StaffList role="Teaching Assistant" compact />
+// Data     src/content/staff/*.md (name, role, email, website, photo, section, office-hours), sorted by file name.
+//          `photo: staff/x.jpg` is src/assets/images/staff/x.jpg; the build makes optimized thumbnails.
+//          Without a photo, the card shows the person's initials.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import { marked } from 'marked';
-import { withBase } from '~/lib/files.mjs';
+import Icon from './Icon.astro';
 
 interface Props {
   role: string;
+  compact?: boolean;
 }
-const staff = (await getCollection('staff', (s) => s.data.role === Astro.props.role)).sort((a, b) =>
-  a.id.localeCompare(b.id),
+const { role, compact = false } = Astro.props;
+
+const photos = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<ImageMetadata>('/src/assets/images/**/*.{jpg,jpeg,png,webp,avif,gif}', {
+      eager: true,
+      import: 'default',
+    }),
+  ).map(([file, img]) => [file.replace('/src/assets/images/', ''), img]),
 );
-const rendered = await Promise.all(staff.map(async (s) => ({ ...s, Content: (await render(s)).Content })));
+
+const staff = (await getCollection('staff', (s) => s.data.role === role)).sort((a, b) => a.id.localeCompare(b.id));
+
+// Thumbnails at 2x the displayed size (see .staff-photo below).
+const photoPx = compact ? 224 : 320;
+
+// Let long emails wrap only before the "@".
+const splitEmail = (email: string) => {
+  const at = email.indexOf('@');
+  return at < 0 ? [email, ''] : [email.slice(0, at), email.slice(at)];
+};
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 ---
 
-{
-  rendered.map(({ data, Content }) => (
-    <div class="staffer not-content">
-      {data.photo && <img class="staffer-image" src={withBase(`/assets/images/${data.photo}`)} alt="" loading="lazy" />}
-      <div>
-        <h3 class="staffer-name">
-          {data.website ? <a href={data.website}>{data.name}</a> : data.name}
-          {data.pronouns && <span class="staffer-pronouns">{data.pronouns}</span>}
-        </h3>
-        {data.email && (
-          <p>
-            <a href={`mailto:${data.email}`}>{data.email}</a>
-          </p>
-        )}
-        {data.section && <p class="staffer-meta">Section: <Fragment set:html={marked.parseInline(data.section)} /></p>}
-        {data['office-hours'] && (
-          <div class="staffer-meta">
-            Office Hours: <Fragment set:html={marked.parse(data['office-hours'])} />
-          </div>
-        )}
-        <Content />
-      </div>
-    </div>
-  ))
-}
+<ul class:list={['staff-grid', 'not-content', compact ? 'is-compact' : 'is-large']}>
+  {
+    staff.map(({ data }) => (
+      <li class="staff-card">
+        <div class="staff-photo-wrap">
+          {data.photo && photos[data.photo] ? (
+            <Image
+              class="staff-photo"
+              src={photos[data.photo]}
+              alt={`Photo of ${data.name}`}
+              width={photoPx}
+              height={photoPx}
+              fit="cover"
+            />
+          ) : (
+            <span class="staff-photo staff-initials" aria-hidden="true">
+              {initials(data.name)}
+            </span>
+          )}
+        </div>
+
+        <div class="staff-details">
+          <h3 class="staff-name">
+            {data.website ? <a href={data.website}>{data.name}</a> : data.name}
+          </h3>
+          {data.section && <p class="staff-section" set:html={marked.parseInline(data.section)} />}
+
+          {data.email && (
+            <a class="staff-email" href={`mailto:${data.email}`}>
+              <Icon name="mail" class="inline-icon" />{splitEmail(data.email)[0]}<wbr />{splitEmail(data.email)[1]}
+            </a>
+          )}
+          {data.website && !compact && (
+            <a class="staff-website" href={data.website}>
+              <Icon name="globe" class="inline-icon" />Website
+            </a>
+          )}
+
+          {data['office-hours'] && (
+            <div class="staff-hours">
+              <p class="staff-label">
+                <Icon name="clock" class="inline-icon" />Office hours
+              </p>
+              <Fragment set:html={marked.parse(data['office-hours'])} />
+            </div>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .staff-grid {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 2.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+  /* Instructors: one full-width card per row. */
+  .staff-grid.is-large {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .staff-grid.is-compact {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr));
+    gap: 1rem;
+  }
+  @media (min-width: 50rem) {
+    .staff-grid.is-compact {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  /* Card */
+  .staff-card {
+    position: relative;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+  }
+
+  .is-large .staff-card,
+  .is-compact .staff-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.9rem;
+    padding: 1.5rem 0.75rem 1.25rem;
+  }
+  /* Instructors: photo beside the details. */
+  .is-large .staff-card {
+    flex-direction: row;
+    align-items: center;
+    text-align: start;
+    gap: 1.75rem;
+    padding: 1.5rem 1.75rem;
+  }
+  /* Narrow screens: photo above the details. */
+  @media (max-width: 36rem) {
+    .is-large .staff-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.5rem 1.25rem;
+    }
+    .is-large .staff-card .staff-details {
+      align-items: center;
+    }
+  }
+  .is-large .staff-details {
+    align-items: flex-start;
+  }
+
+  /* Photo */
+  .staff-photo-wrap {
+    flex: none;
+    border-radius: 50%;
+    padding: 3px;
+    background: var(--sl-color-hairline);
+  }
+  .staff-photo {
+    display: block;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--sl-color-bg-nav);
+    background: var(--sl-color-gray-6);
+  }
+  .is-large .staff-photo {
+    width: 10rem;
+    height: 10rem;
+  }
+  .is-compact .staff-photo {
+    width: 7rem;
+    height: 7rem;
+  }
+  @media (max-width: 30rem) {
+    .is-compact .staff-photo {
+      width: 6rem;
+      height: 6rem;
+    }
+  }
+  .staff-initials {
+    display: grid;
+    place-items: center;
+    font-size: var(--sl-text-2xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+    background: var(--sl-color-accent-low);
+  }
+
+  /* Details */
+  .staff-details {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+  .staff-details {
+    align-items: center;
+    width: 100%;
+  }
+
+  .staff-name {
+    margin: 0;
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--sl-color-white);
+  }
+  .is-compact .staff-name {
+    font-size: var(--sl-text-base);
+    /* Same height for one- and two-line names, so the emails line up across a row. */
+    min-height: calc(2 * 1.25em);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .staff-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .staff-name a:hover {
+    color: var(--sl-color-text-accent);
+  }
+
+  .staff-section {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    color: var(--sl-color-gray-2);
+  }
+
+  .staff-email,
+  .staff-website {
+    display: inline;
+    max-width: 100%;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+  .is-compact .staff-email {
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .staff-email:hover,
+  .staff-website:hover {
+    text-decoration: underline;
+  }
+  /* Icons sit in the text flow, right before the first word. */
+  .staff-card :global(.inline-icon) {
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    margin-inline-end: 0.35em;
+  }
+
+  .staff-hours {
+    width: 100%;
+    margin-top: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    text-align: start;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-2);
+  }
+  .staff-label {
+    margin: 0 0 0.35rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-gray-3);
+  }
+  .staff-hours :global(ul) {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+  }
+  .staff-hours :global(li + li) {
+    margin-top: 0.3rem;
+  }
+  .staff-hours :global(p) {
+    margin: 0;
+  }
+  .staff-hours :global(a) {
+    color: var(--sl-color-text-accent);
+  }
+
+</style>

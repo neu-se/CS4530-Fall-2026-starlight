@@ -375,47 +375,6 @@ starlight-toc nav a[aria-current='true'] {
   color: var(--sl-color-text-accent);
 }
 
-/* Staff (was _sass/custom/staffer.scss). */
-.staffer {
-  display: flex;
-  align-items: flex-start;
-  margin: 1.5rem 1rem;
-  gap: 1.5rem;
-}
-.staffer-image {
-  border-radius: 50%;
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
-  flex: none;
-}
-.staffer p,
-.staffer .staffer-name {
-  margin: 0.25rem;
-}
-.staffer .staffer-name {
-  font-size: var(--sl-text-h4);
-  font-weight: 600;
-  color: var(--sl-color-white);
-}
-.staffer-pronouns {
-  font-size: var(--sl-text-xs);
-  font-weight: normal;
-  padding: 0.1em 0.5em;
-  margin-inline-start: 0.5em;
-  border-radius: 0.25rem;
-  background: var(--sl-color-gray-6);
-  color: var(--sl-color-gray-2);
-}
-.staffer-meta {
-  color: var(--sl-color-gray-3);
-  margin: 0.25rem;
-}
-.staffer-meta ul {
-  margin: 0.25rem 0;
-  padding-inline-start: 1.25rem;
-}
-
 iframe.office-hours {
   max-width: 100%;
 }
