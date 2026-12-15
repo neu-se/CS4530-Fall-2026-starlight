@@ -1,23 +1,96 @@
 ---
-// Slide links for a module page (was _includes/lesson.html).
-// Reads `lessons` from the page's front matter; files live in public/Slides/.
+// Purpose  Slide links (PDF / PPT) for one lecture module (was _includes/lesson.html).
+// Used by  Each src/content/docs/modules/*.mdx, where the page places <Lessons />.
+// Data     The page's `lessons:` front matter; files live in public/Slides/. Decks over the Cloudflare size
+//          limit link straight to GitHub (slideUrl in src/lib/files.mjs). The same list is pushed to Canvas.
 import { slideUrl } from '~/lib/files.mjs';
+import Icon from './Icon.astro';
 
 const lessons = Astro.locals.starlightRoute.entry.data.lessons ?? [];
 ---
 
-<ul>
+<ul class="lessons not-content">
   {
     lessons.map((lesson) => (
-      <li>
-        {lesson.title}{' '}
-        {lesson.pdf && (
-          <>
-            <a href={slideUrl(lesson.pdf)}>Slides PDF</a>,{' '}
-          </>
-        )}
-        {lesson.ppt && <a href={slideUrl(lesson.ppt)}>PPT</a>}
+      <li class="lesson">
+        <span class="lesson-icon">
+          <Icon name="presentation" />
+        </span>
+        <span class="lesson-title">{lesson.title}</span>
+        <span class="lesson-files">
+          {lesson.pdf && (
+            <a class="file-button" href={slideUrl(lesson.pdf)}>
+              <Icon name="file-text" /> PDF
+            </a>
+          )}
+          {lesson.ppt && (
+            <a class="file-button" href={slideUrl(lesson.ppt)}>
+              <Icon name="download" /> PPT
+            </a>
+          )}
+        </span>
       </li>
     ))
   }
 </ul>
+
+<style>
+  .lessons {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .lesson {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+  }
+  .lesson-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--cs-radius-sm);
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .lesson-title {
+    flex: 1;
+    min-width: 10rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .lesson-files {
+    display: flex;
+    gap: 0.4rem;
+  }
+  /* PDF and PPT buttons share one width, so they line up from row to row. */
+  .file-button {
+    display: inline-flex;
+    justify-content: center;
+    min-width: 4.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius-sm);
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    color: var(--sl-color-gray-1);
+    text-decoration: none;
+  }
+  .file-button:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-text-accent);
+  }
+</style>
