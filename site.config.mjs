@@ -39,3 +39,8 @@ export const CHILD_PAGE_GROUPS = {
     { label: 'Grading and demos', pages: ['assignments/project-grading', 'assignments/sec-125-demos', 'assignments/sec-12-demos'] },
   ],
 };
+
+// The page (by id) that opens with "Join office hours" and "Office hours schedule" buttons, and the
+// address the first one goes to.
+export const OFFICE_HOURS_PAGE = 'staff';
+export const OFFICE_HOURS_URL = 'https://officehours.khoury.northeastern.edu/';

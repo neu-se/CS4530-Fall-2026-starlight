@@ -2,9 +2,19 @@
 // Default layout (`page_layout: page`, or none).
 // Pages with `has_children: true` get a list of their child pages after the content (Just the Docs' has_toc).
 import ChildPages from '~/components/partials/ChildPages.astro';
+import { OFFICE_HOURS_PAGE, OFFICE_HOURS_URL } from '../../site.config.mjs';
 
-const { has_children, has_toc } = Astro.locals.starlightRoute.entry.data;
+const { id, data } = Astro.locals.starlightRoute.entry;
+const { has_children, has_toc } = data;
 ---
 
+{
+  id === OFFICE_HOURS_PAGE && (
+    <p class="page-actions not-content">
+      <a class="home-btn home-btn--primary" href={OFFICE_HOURS_URL}>Join office hours</a>
+      <a class="home-btn home-btn--secondary" href="#schedule">Office hours schedule</a>
+    </p>
+  )
+}
 <slot />
 {has_children && has_toc !== false && <ChildPages />}

@@ -1,13 +1,46 @@
 ---
-// Office hours Google Calendar (was _includes/officeHours.html).
+// Purpose  The office hours Google Calendar (was _includes/officeHours.html): month view on wide screens,
+//          agenda view on phones. Only the visible iframe loads (lazy iframes hidden with display:none
+//          are never fetched).
+// Used by  src/content/docs/staff.mdx.
+// Edit     New semester: replace CALENDAR with the new calendar's embed URL (Google Calendar > Settings >
+//          Integrate calendar), keeping the query parameters.
+const CALENDAR =
+  'https://calendar.google.com/calendar/embed?wkst=1&bgcolor=%23ffffff&ctz=America%2FNew_York&src=Y181Mzk3NDVlOTBiYjlhYzk0NDM0YmVlNmY0MGU1MjExMjY5OWNlYTM4ZmVkMjI1MWFkNGUyOTZiMzdmMmM1ZjEwQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20&src=ZW4udXNhI2hvbGlkYXlAZ3JvdXAudi5jYWxlbmRhci5nb29nbGUuY29t&color=%23D50000&color=%230B8043';
 ---
 
-<iframe
-  class="office-hours"
-  title="Office hours calendar"
-  src="https://calendar.google.com/calendar/embed?height=600&wkst=1&bgcolor=%23ffffff&ctz=America%2FNew_York&src=Y181Mzk3NDVlOTBiYjlhYzk0NDM0YmVlNmY0MGU1MjExMjY5OWNlYTM4ZmVkMjI1MWFkNGUyOTZiMzdmMmM1ZjEwQGdyb3VwLmNhbGVuZGFyLmdvb2dsZS5jb20&src=ZW4udXNhI2hvbGlkYXlAZ3JvdXAudi5jYWxlbmRhci5nb29nbGUuY29t&color=%23D50000&color=%230B8043"
-  style="border:solid 1px #777"
-  width="800"
-  height="600"
-  frameborder="0"
-  scrolling="no"></iframe>
+<div class="office-hours not-content">
+  <iframe class="office-hours-month" title="Office hours calendar (month)" src={`${CALENDAR}&mode=MONTH`} loading="lazy"
+  ></iframe>
+  <iframe class="office-hours-agenda" title="Office hours calendar (agenda)" src={`${CALENDAR}&mode=AGENDA`} loading="lazy"
+  ></iframe>
+</div>
+
+<style>
+  .office-hours {
+    margin-top: 1rem;
+  }
+  .office-hours iframe {
+    width: 100%;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    background: var(--cs-surface-light);
+  }
+  /* Exactly one view is shown: month on wide screens, agenda on phones. */
+  .office-hours .office-hours-month {
+    display: block;
+    height: 600px;
+  }
+  .office-hours .office-hours-agenda {
+    display: none;
+    height: 520px;
+  }
+  @media (max-width: 40rem) {
+    .office-hours .office-hours-month {
+      display: none;
+    }
+    .office-hours .office-hours-agenda {
+      display: block;
+    }
+  }
+</style>
