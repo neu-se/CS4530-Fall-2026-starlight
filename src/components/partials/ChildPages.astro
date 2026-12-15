@@ -1,8 +1,16 @@
 ---
-// "Table of contents" listing every page whose `parent` is this page's title
-// (what Just the Docs rendered for pages with has_children).
+// Purpose  The list of pages under a section overview page (Just the Docs' "Table of contents").
+// Used by  src/layouts/PageLayout.astro, on pages with `has_children: true` (Assignments, Modules, ...).
+// Data     Pages whose `parent:` equals this page's title, ordered by `sidebar.order`. Each row shows the
+//          page's `due_date`, or else its deadline in calendar/index.md (`calendar.items[*].page` matched
+//          by page id), and, for section calendars, `instructor` · `dates` · `location`.
+// Edit     To group an overview's list, add it to CHILD_PAGE_GROUPS in site.config.mjs; pages not listed
+//          there land in a final "More" group, so a new page never disappears.
 import { getCollection } from 'astro:content';
+import { formatDate, getDeadlines } from '~/lib/course';
 import { withBase } from '~/lib/files.mjs';
+import { CHILD_PAGE_GROUPS } from '../../../site.config.mjs';
+import Icon from './Icon.astro';
 
 const { entry } = Astro.locals.starlightRoute;
 const children = (await getCollection('docs', (d) => d.data.parent === entry.data.title)).sort(
@@ -10,21 +18,133 @@ const children = (await getCollection('docs', (d) => d.data.parent === entry.dat
     (a.data.sidebar.order ?? Infinity) - (b.data.sidebar.order ?? Infinity) || a.data.title.localeCompare(b.data.title),
 );
 const href = (id: string) => withBase(id === 'index' ? '/' : `/${id}/`);
+
+// "12 - Continuous Development" -> number badge "12" + title "Continuous Development".
+const split = (title: string) => {
+  const m = title.match(/^(\d+[a-z]?)\s*[-–:]\s*(.+)$/i);
+  return m ? { num: m[1], text: m[2] } : { num: null, text: title };
+};
+
+// Due dates from the course calendar, by page id ("assignments/project-plan"); the first one wins.
+const calendarDue = new Map<string, Date>();
+for (const d of await getDeadlines()) {
+  const id = d.page?.replace(/^\/+|\/+$/g, '');
+  if (id && !calendarDue.has(id)) calendarDue.set(id, d.due);
+}
+const due = (child: (typeof children)[number]) => {
+  if (child.data.due_date) return child.data.due_date;
+  const d = calendarDue.get(child.id);
+  return d && `${formatDate(d, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} (ET)`;
+};
+
+// Groups: as configured, then "More" for anything not listed; a page list without groups is one unnamed group.
+const config: { label: string; pages: string[] }[] | undefined = CHILD_PAGE_GROUPS[entry.id];
+const groups = config
+  ? [
+      ...config.map((g) => ({ label: g.label, pages: children.filter((c) => g.pages.includes(c.id)) })),
+      { label: 'More', pages: children.filter((c) => !config.some((g) => g.pages.includes(c.id))) },
+    ].filter((g) => g.pages.length > 0)
+  : [{ label: null, pages: children }];
 ---
 
 {
   children.length > 0 && (
-    <>
-      <hr />
-      <h2 class="toc-heading">Table of contents</h2>
-      <ul>
-        {children.map((child) => (
-          <li>
-            <a href={href(child.id)}>{child.data.title}</a>
-            {child.data.description && <> - {child.data.description}</>}
-          </li>
-        ))}
-      </ul>
-    </>
+    <nav class="child-pages-nav not-content" aria-label={`${entry.data.title} pages`}>
+      {groups.map((group) => (
+        <>
+          {group.label && <h2 class="child-group">{group.label}</h2>}
+          <div class="child-pages">
+            {group.pages.map((child) => {
+              const { num, text } = split(child.data.title);
+              const dueText = due(child);
+              return (
+                <a class="child-page" href={href(child.id)}>
+                  {num && <span class="child-num">{num}</span>}
+                  <span class="child-body">
+                    <span class="child-title">{text}</span>
+                    {dueText && <span class="child-meta child-due">Due {dueText}</span>}
+                    {(child.data.instructor || child.data.dates || child.data.location) && (
+                      <span class="child-meta">{[child.data.instructor, child.data.dates, child.data.location].filter(Boolean).join(' · ')}</span>
+                    )}
+                  </span>
+                  <span class="child-arrow">
+                    <Icon name="arrow-right" />
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </>
+      ))}
+    </nav>
   )
 }
+
+<style>
+  /* One row per page, in a single bordered list: titles get the full width and the numbers line up. */
+  .child-pages {
+    display: flex;
+    flex-direction: column;
+    margin-top: 1.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    overflow: hidden;
+  }
+  .child-page {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .child-page + .child-page {
+    border-top: 1px solid var(--sl-color-gray-5);
+  }
+  .child-page:hover {
+    background: var(--sl-color-bg-nav);
+  }
+  .child-num {
+    flex: none;
+    min-width: 2rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-text-accent);
+  }
+  .child-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.4;
+  }
+  .child-title {
+    font-weight: 500;
+  }
+  .child-meta {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  /* Due dates in the same red as due-date labels and calendar deadlines. */
+  .child-due {
+    font-weight: 500;
+    color: var(--sl-color-text-accent);
+  }
+  .child-group {
+    margin: 1.75rem 0 0;
+    font-size: var(--sl-text-h4);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .child-group + .child-pages {
+    margin-top: 0.75rem;
+  }
+  .child-arrow {
+    flex: none;
+    color: var(--sl-color-gray-4);
+  }
+  .child-page:hover .child-title,
+  .child-page:hover .child-arrow {
+    color: var(--sl-color-text-accent);
+  }
+</style>

@@ -25,3 +25,17 @@ export const GITHUB_BRANCH = 'main';
 
 // Cloudflare Pages refuses to deploy any single file larger than 25 MiB.
 export const LARGE_FILE_LIMIT = 25 * 1024 * 1024;
+
+// Section overview pages whose list of pages is split into groups, in this order. Keys are the overview
+// page's id; `pages` are page ids (their path under src/content/docs, without the extension). A page that
+// is not listed here goes in a last group, "More", so a new page always shows up.
+export const CHILD_PAGE_GROUPS = {
+  assignments: [
+    { label: 'Individual projects', pages: ['assignments/ip1', 'assignments/ip2', 'assignments/ip3'] },
+    {
+      label: 'Team project',
+      pages: ['assignments/project-overview', 'assignments/project-plan', 'assignments/revised-project-plan', 'assignments/project-deliverable'],
+    },
+    { label: 'Grading and demos', pages: ['assignments/project-grading', 'assignments/sec-125-demos', 'assignments/sec-12-demos'] },
+  ],
+};
