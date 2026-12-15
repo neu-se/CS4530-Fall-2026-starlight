@@ -1,0 +1,28 @@
+---
+// Purpose  Lecture section meeting times as a table (stacked rows on phones; see custom.css).
+// Used by  index.mdx ("Lecture sections") and overview.mdx.
+// Data     getSections() in src/lib/course.ts: `instructor`, `location`, `dates` of calendar/s1.md, s2.md, ...
+//          Add a section by adding its calendar page.
+import { getSections } from '~/lib/course';
+import { withBase } from '~/lib/files.mjs';
+
+const sections = await getSections();
+---
+
+<table class="sections-table">
+  <thead>
+    <tr><th scope="col">Section</th><th scope="col">Instructor</th><th scope="col">Meeting time</th><th scope="col">Meeting place</th></tr>
+  </thead>
+  <tbody>
+    {
+      sections.map((s) => (
+        <tr>
+          <th scope="row"><a href={withBase(s.href)}>Section {s.number}</a></th>
+          <td>{s.instructor}</td>
+          <td>{s.times}</td>
+          <td>{s.location}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

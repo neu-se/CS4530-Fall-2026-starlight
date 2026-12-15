@@ -26,6 +26,11 @@ export const GITHUB_BRANCH = 'main';
 // Cloudflare Pages refuses to deploy any single file larger than 25 MiB.
 export const LARGE_FILE_LIMIT = 25 * 1024 * 1024;
 
+// Page whose content is pushed to the Canvas course front page by scripts/canvas-sync.mjs
+// (its path under src/content/docs, without the extension). The site's own home page
+// (index.mdx) is a landing page built from components, so Canvas gets the written overview.
+export const CANVAS_HOME_PAGE = 'overview';
+
 // Section overview pages whose list of pages is split into groups, in this order. Keys are the overview
 // page's id; `pages` are page ids (their path under src/content/docs, without the extension). A page that
 // is not listed here goes in a last group, "More", so a new page always shows up.

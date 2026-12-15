@@ -1,0 +1,100 @@
+---
+// Purpose  Cards linking to the main sections of the site.
+// Used by  index.mdx ("Course resources") and overview.mdx.
+// Edit     The list below; icons are names from Icon.astro.
+import { withBase } from '~/lib/files.mjs';
+import Icon, { type IconName } from './Icon.astro';
+
+const links: { href: string; title: string; text: string; icon: IconName }[] = [
+  { href: '/calendar/', title: 'Calendar', text: 'Section schedules, lectures and deadlines', icon: 'calendar' },
+  { href: '/modules/', title: 'Modules', text: 'Lecture slides, activities and readings', icon: 'layers' },
+  { href: '/assignments/', title: 'Assignments', text: 'Individual and team projects', icon: 'file-text' },
+  { href: '/tutorials/', title: 'Tutorials', text: 'TypeScript, testing, React and more', icon: 'notebook' },
+  { href: '/staff/', title: 'Staff & office hours', text: 'Instructors, TAs and when to find them', icon: 'users' },
+  { href: '/policies/', title: 'Policies', text: 'Grading, AI use, style and debugging', icon: 'scale' },
+];
+---
+
+<nav class="quick-links not-content" aria-label="Course sections">
+  {
+    links.map((l) => (
+      <a class="quick-link" href={withBase(l.href)}>
+        <span class="quick-link-icon">
+          <Icon name={l.icon} />
+        </span>
+        <span class="quick-link-body">
+          <span class="quick-link-title">{l.title}</span>
+          <span class="quick-link-text">{l.text}</span>
+        </span>
+        <span class="quick-link-arrow">
+          <Icon name="arrow-right" />
+        </span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .quick-links {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 0 2.5rem;
+  }
+  @media (min-width: 34rem) {
+    .quick-links {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 56rem) {
+    .quick-links {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .quick-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .quick-link:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .quick-link-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--cs-radius-sm);
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .quick-link-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+  }
+  .quick-link-title {
+    font-weight: 600;
+  }
+  .quick-link-text {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .quick-link-arrow {
+    flex: none;
+    color: var(--sl-color-gray-4);
+  }
+  .quick-link:hover .quick-link-arrow {
+    color: var(--sl-color-text-accent);
+  }
+</style>

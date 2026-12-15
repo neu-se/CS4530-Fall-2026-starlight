@@ -1,0 +1,167 @@
+---
+// Purpose  The next few deadlines, as date tiles, with a link to the full calendar.
+// Used by  index.mdx and overview.mdx (beside the latest announcement, in .home-grid).
+// Data     getDeadlines() in src/lib/course.ts: `calendar.deadlines` + `calendar.items` in calendar/index.md.
+// Client   Every deadline is in the HTML; the inline script hides past ones and keeps the next LIMIT,
+//          on the reader's clock, because the site is static.
+// Props    `level={3}` renders the title as h3 when placed under another h2.
+import { formatDate as fmt, getDeadlines } from '~/lib/course';
+import { withBase } from '~/lib/files.mjs';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Heading level of the box title (2 by default; 3 when placed under another h2). */
+  level?: 2 | 3;
+}
+const Heading = Astro.props.level === 3 ? 'h3' : 'h2';
+const deadlines = await getDeadlines();
+---
+
+<section class="deadlines not-content">
+  <div class="deadlines-head">
+    <Heading class="deadlines-heading"><Icon name="alarm-clock" /> Upcoming deadlines</Heading>
+    <a class="deadlines-all" href={withBase('/calendar/')}>
+      Full calendar <Icon name="arrow-right" />
+    </a>
+  </div>
+  <ol class="deadlines-list">
+    {
+      deadlines.map((d) => (
+        <li class="deadline" data-due={d.due.toISOString()}>
+          <span class="deadline-date">
+            <span class="deadline-month">{fmt(d.due, { month: 'short' })}</span>
+            <span class="deadline-day">{fmt(d.due, { day: 'numeric' })}</span>
+          </span>
+          <span class="deadline-body">
+            {d.page ? <a href={withBase(d.page)}>{d.name}</a> : <span>{d.name}</span>}
+            <span class="deadline-time">
+              {fmt(d.due, { weekday: 'long' })}, {fmt(d.due, { hour: 'numeric', minute: '2-digit' })} ET
+            </span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="deadlines-empty" hidden>All deadlines for this term have passed.</p>
+</section>
+
+<script>
+  const LIMIT = 4; // how many upcoming deadlines to show
+  for (const section of document.querySelectorAll<HTMLElement>('.deadlines')) {
+    const now = Date.now();
+    let shown = 0;
+    for (const li of section.querySelectorAll<HTMLElement>('.deadline')) {
+      const upcoming = new Date(li.dataset.due!).getTime() >= now;
+      li.hidden = !upcoming || shown >= LIMIT;
+      if (upcoming && shown < LIMIT) shown++;
+    }
+    section.querySelector<HTMLElement>('.deadlines-empty')!.hidden = shown > 0;
+  }
+</script>
+
+<style>
+  .deadlines {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+  }
+  .deadlines-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.75rem;
+  }
+  .deadlines-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .deadlines-heading :global(.icon) {
+    color: var(--sl-color-text-accent);
+  }
+  .deadlines-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .deadline {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .deadline[hidden] {
+    display: none;
+  }
+  .deadline-date {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--cs-radius-sm);
+    background: var(--nu-red);
+    color: var(--cs-on-red);
+    line-height: 1;
+  }
+  .deadline-month {
+    font-size: var(--sl-text-2xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .deadline-day {
+    font-size: var(--sl-text-xl);
+    font-weight: 600;
+  }
+  .deadline-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .deadline-body a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .deadline-body a:hover {
+    color: var(--sl-color-text-accent);
+    text-decoration: underline;
+  }
+  .deadline-time {
+    font-size: var(--sl-text-xs);
+    font-weight: 400;
+    color: var(--sl-color-gray-3);
+  }
+  .deadlines-empty {
+    margin: 0;
+    color: var(--sl-color-gray-3);
+  }
+  .deadlines-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+  }
+  .deadlines-all:hover {
+    text-decoration: underline;
+  }
+</style>

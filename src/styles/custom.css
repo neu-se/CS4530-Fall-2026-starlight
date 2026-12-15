@@ -375,6 +375,23 @@ starlight-toc nav a[aria-current='true'] {
   color: var(--sl-color-text-accent);
 }
 
+/* Latest announcement beside the upcoming deadlines (<div class="home-grid"> in index.mdx and
+   overview.mdx). The home page refines this further down. */
+.home-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 60rem) {
+  .home-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+    align-items: start;
+  }
+}
+.home-grid > * {
+  margin-top: 0 !important;
+}
 /* Starlight asides (:::note, :::caution, ...): the site's corner radius and a slimmer edge. */
 .starlight-aside {
   border-radius: var(--cs-radius);

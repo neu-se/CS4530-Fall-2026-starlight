@@ -31,6 +31,7 @@ export default defineConfig({
       // Sidebar order within each group comes from `sidebar.order` in each page's front matter
       // (the old Jekyll `nav_order`). Add a page to a folder and it shows up automatically.
       sidebar: [
+        'overview',
         { label: 'Calendar', collapsed: true, items: [{ autogenerate: { directory: 'calendar' } }] },
         { label: 'Modules', collapsed: true, items: [{ autogenerate: { directory: 'modules' } }] },
         { label: 'Assignments', collapsed: true, items: [{ autogenerate: { directory: 'assignments' } }] },

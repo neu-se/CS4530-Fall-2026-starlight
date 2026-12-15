@@ -1,7 +1,7 @@
 // Pushes site content into Canvas (port of the Jekyll site's _plugins/canvas-lms.rb).
 // Run after `npm run build`:  npm run canvas-sync
 //
-//   * the home page (src/content/docs/index.mdx)  -> the course front page
+//   * the page named by CANVAS_HOME_PAGE in site.config.mjs (overview.mdx) -> the course front page
 //   * pages with `page_layout: assignment` and a `due_date` -> Canvas assignments (matched by title)
 //   * pages with `page_layout: module` and `lessons`         -> Canvas modules with slide links (matched by title)
 //
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseHtml } from 'node-html-parser';
 import YAML from 'yaml';
-import { BASE_PATH, SITE_URL } from '../site.config.mjs';
+import { BASE_PATH, CANVAS_HOME_PAGE, SITE_URL } from '../site.config.mjs';
 import { formatLastModified, parseDueDate } from '../src/lib/dates.mjs';
 import { slideUrl } from '../src/lib/files.mjs';
 
@@ -200,7 +200,7 @@ async function syncModule(page, position) {
 
 const order = (p) => p.data.sidebar?.order ?? Infinity;
 
-const home = pages.find((p) => p.id === '');
+const home = pages.find((p) => p.id === (CANVAS_HOME_PAGE ?? ''));
 if (home) await syncHomePage(home);
 
 for (const page of pages.filter((p) => p.data.page_layout === 'assignment')) {
