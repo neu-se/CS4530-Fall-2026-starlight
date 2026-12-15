@@ -1,21 +1,37 @@
 # build output
 dist/
 .astro/
+.dist-staging/
 
 # dependencies
 node_modules/
 
 # logs
+*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# environment variables
+# environment variables and secrets (e.g. CANVAS_TOKEN for scripts/canvas-sync.mjs)
 .env
-.env.production
+.env.*
+!.env.example
 
-# local Cloudflare/wrangler state
+# local Cloudflare/wrangler state and secrets
 .wrangler/
+.dev.vars*
 
-# macOS
+# editors and operating systems
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
 *~
-.dist-staging/
+*.swp
+
+# personal Claude Code settings (shared project settings in .claude/ stay tracked)
+.claude/settings.local.json
+
+# Design-check screenshots and history (local only)
+.taste-skill/
