@@ -1,10 +1,93 @@
 ---
-// `page_layout: assignment` — shows the `due_date` badge above the content.
-// Assignment pages are also pushed to Canvas as assignments (scripts/canvas-sync.mjs).
+// Purpose  `page_layout: assignment`: a due-date banner above the content, then PageLayout.
+// Data     The page's `due_date` and `submission_notes` front matter. The banner links to the page's own
+//          submission and grading sections, found by heading text (/submi/, /grading|rubric/, h2-h3);
+//          a link is left out when there is no such heading.
+// Notes    Assignment pages with a `due_date` are also pushed to Canvas as assignments (scripts/canvas-sync.mjs).
+import Icon from '~/components/partials/Icon.astro';
 import PageLayout from './PageLayout.astro';
 
-const { due_date } = Astro.locals.starlightRoute.entry.data;
+const { entry, headings } = Astro.locals.starlightRoute;
+const { due_date, submission_notes } = entry.data;
+const find = (pattern: RegExp) => headings.find((h) => h.depth <= 3 && pattern.test(h.text));
+const jumps = [
+  { text: 'Submission instructions', heading: find(/submi/i) },
+  { text: 'Grading criteria', heading: find(/grading|rubric/i) },
+].filter((j) => j.heading);
 ---
 
-{due_date && <p class="due-date"><span class="label label-red">Due {due_date}</span></p>}
+{
+  due_date && (
+    <div class="due-banner not-content">
+      <span class="due-icon">
+        <Icon name="alarm-clock" />
+      </span>
+      <div>
+        <p class="due-label">Due</p>
+        <p class="due-date">{due_date}</p>
+        {submission_notes && <p class="due-notes">{submission_notes}</p>}
+        {jumps.length > 0 && (
+          <p class="due-links">
+            {jumps.map((j) => (
+              <a href={`#${j.heading!.slug}`}>{j.text}</a>
+            ))}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
 <PageLayout><slot /></PageLayout>
+
+<style>
+  .due-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-inline-start: 3px solid var(--sl-color-accent);
+    border-radius: var(--cs-radius);
+    background: var(--sl-color-bg-nav);
+  }
+  .due-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--cs-radius-sm);
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+  .due-banner p {
+    margin: 0;
+  }
+  .due-label {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    color: var(--sl-color-text-accent);
+  }
+  .due-date {
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .due-notes {
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+  .due-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.35rem !important;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .due-links a {
+    color: var(--sl-color-text-accent);
+  }
+</style>
